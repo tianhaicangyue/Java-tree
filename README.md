@@ -41,3 +41,6 @@ window.__JAVA_SKILL_TREE_STORE__.getState().startNode('0.1-认识Java')
 window.__JAVA_SKILL_TREE_STORE__.getState().masterNode('0.1-认识Java')
 window.__JAVA_SKILL_TREE_STORE__.getState().reset()
 ```
+## 进度存储
+
+学习进度会自动保存到 localStorage，键名为 `java-skill-tree.progress`。当前进度版本为 `1`，支持从版本 `0` 迁移；损坏 JSON、未知版本或存储不可用时会安全回退到初始进度。
