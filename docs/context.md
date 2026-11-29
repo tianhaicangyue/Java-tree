@@ -102,4 +102,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0 工程搭建、T1.1 类型定义与 T1.2 节点数据录入已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0 工程搭建与 E1 数据层已完成。下一步任务见 `docs/progress.md`。
