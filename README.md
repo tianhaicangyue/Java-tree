@@ -1,0 +1,33 @@
+# Java 学习技能树
+
+面向零基础新手的游戏风「技能树」式 Java 学习网页应用。节点代表知识点，连线代表前置依赖。
+
+## 技术栈
+
+React + TypeScript + Vite。Zustand、Tailwind CSS、AntV G6 与 Vitest 将在后续任务中配置。
+
+## 本地命令
+
+```bash
+pnpm install
+pnpm dev
+pnpm build
+pnpm test
+pnpm lint
+```
+
+## 当前进度
+
+Phase 1（MVP）进行中，已完成 T0.1 项目初始化。任务进度见 `docs/progress.md`。
+
+## 目录
+
+```text
+src/
+├─ components/   组件
+├─ data/         技能树数据
+├─ store/        Zustand 状态
+├─ logic/        解锁、推荐等纯函数
+├─ pages/        页面
+└─ styles/       样式
+```
