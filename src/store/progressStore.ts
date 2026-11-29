@@ -38,6 +38,7 @@ function toProgressState(state: ProgressState): ProgressState {
 export interface ProgressStore extends ProgressState {
   startNode: (nodeId: string) => void
   masterNode: (nodeId: string) => void
+  importProgress: (progress: ProgressState) => void
   reset: () => void
 }
 
@@ -90,6 +91,8 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
           badges,
         }
       }),
+
+    importProgress: (progress) => set(toProgressState(progress)),
 
     reset: () => set(createInitialProgress()),
   }))

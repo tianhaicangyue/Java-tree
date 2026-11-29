@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0、E1 与 T2.1 ~ T2.4 已完成（含 localStorage 持久化和版本迁移）。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、E2 已完成（含 store、解锁、推荐、持久化与导入导出）。下一步任务见 `docs/progress.md`。

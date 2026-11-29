@@ -43,4 +43,4 @@ window.__JAVA_SKILL_TREE_STORE__.getState().reset()
 ```
 ## 进度存储
 
-学习进度会自动保存到 localStorage，键名为 `java-skill-tree.progress`。当前进度版本为 `1`，支持从版本 `0` 迁移；损坏 JSON、未知版本或存储不可用时会安全回退到初始进度。
+学习进度会自动保存到 localStorage，键名为 `java-skill-tree.progress`。当前进度版本为 `1`，支持从版本 `0` 迁移；损坏 JSON、未知版本或存储不可用时会安全回退到初始进度。进度可导出为 JSON，并在导入时完成版本与结构校验；设置页操作入口将在 T6.3 接入。
