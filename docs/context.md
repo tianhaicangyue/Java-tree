@@ -58,6 +58,7 @@ interface SkillNode {
   branch: string;             // 'core'
   level: number;              // 0..6
   kind: NodeKind;
+  key?: boolean;              // 策划方案中的 🔑 关键节点
   title: string;
   prerequisites: string[];    // 前置节点 id（DAG 的唯一事实来源）
   tags: string[];
@@ -89,8 +90,10 @@ interface ProgressState {
 ```ts
 // 节点可学 ⇔ 自身未 mastered 且所有前置均 mastered
 isUnlocked(node, progress): boolean
-// 推荐下一步：候选=所有可学节点；排序=level 升序 → milestone/core 优先
+// 候选可学节点（不含学习中/已掌握）
 nextAvailable(nodes, progress): SkillNode[]
+// 下一步推荐：层级升序 → 里程碑 / 关键 / 普通主干 / 支线
+nextRecommended(nodes, progress): SkillNode[]
 // XP → 等级曲线
 levelFor(xp): number
 ```
@@ -102,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0 工程搭建、E1 数据层、T2.1 store 与 T2.2 解锁判定已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、T2.1 store、T2.2 解锁判定与 T2.3 下一步推荐已完成。下一步任务见 `docs/progress.md`。

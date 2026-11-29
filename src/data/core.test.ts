@@ -87,6 +87,27 @@ describe('coreNodes', () => {
     )
   })
 
+  it('marks exactly the documented key nodes', () => {
+    expect(coreNodes.filter((node) => node.key).map((node) => node.id)).toEqual([
+      '0.4-第一个程序',
+      '1.1-变量与基本数据类型',
+      '1.6-数组',
+      '1.7-方法初步',
+      '2.1-类与对象',
+      '2.3-继承',
+      '2.4-多态',
+      '2.5-接口',
+      '2.10-异常处理',
+      '3.3-集合框架概览',
+      '3.5-HashMap与Set',
+      '5.1-多线程基础',
+      '5.2-线程同步与锁',
+      '5.4-Lambda表达式',
+      '5.5-StreamAPI',
+      '6.1-Maven与Gradle',
+      '6.7-完整小项目雏形',
+    ])
+  })
   it('keeps the documented node count for each level', () => {
     const levelCounts = Array.from({ length: 7 }, (_, level) =>
       coreNodes.filter((node) => node.level === level).length,

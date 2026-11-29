@@ -35,6 +35,8 @@ export interface SkillNode {
   branch: string
   level: number
   kind: NodeKind
+  /** 策划方案中的 🔑 关键节点标记。 */
+  key?: boolean
   title: string
   prerequisites: string[]
   tags: string[]

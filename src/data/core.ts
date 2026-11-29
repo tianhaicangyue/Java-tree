@@ -6,7 +6,7 @@ import type { SkillNode } from './types'
  */
 type NodeSeed = Pick<
   SkillNode,
-  'id' | 'level' | 'kind' | 'title' | 'prerequisites' | 'tags' | 'estimatedMinutes'
+  'id' | 'level' | 'kind' | 'key' | 'title' | 'prerequisites' | 'tags' | 'estimatedMinutes'
 > & {
   summary: string
 }
@@ -62,6 +62,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '0.4-第一个程序',
+    key: true,
     level: 0,
     kind: 'core',
     title: '第一个程序 Hello World',
@@ -84,6 +85,7 @@ export const coreNodes: SkillNode[] = [
   // L1 语言基础
   makeNode({
     id: '1.1-变量与基本数据类型',
+    key: true,
     level: 1,
     kind: 'core',
     title: '变量与基本数据类型',
@@ -134,6 +136,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '1.6-数组',
+    key: true,
     level: 1,
     kind: 'core',
     title: '数组',
@@ -144,6 +147,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '1.7-方法初步',
+    key: true,
     level: 1,
     kind: 'core',
     title: '方法（函数）初步',
@@ -166,6 +170,7 @@ export const coreNodes: SkillNode[] = [
   // L2 面向对象（主干）
   makeNode({
     id: '2.1-类与对象',
+    key: true,
     level: 2,
     kind: 'core',
     title: '类与对象',
@@ -186,6 +191,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '2.3-继承',
+    key: true,
     level: 2,
     kind: 'core',
     title: '继承',
@@ -196,6 +202,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '2.4-多态',
+    key: true,
     level: 2,
     kind: 'core',
     title: '多态',
@@ -206,6 +213,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '2.5-接口',
+    key: true,
     level: 2,
     kind: 'core',
     title: '接口',
@@ -256,6 +264,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '2.10-异常处理',
+    key: true,
     level: 2,
     kind: 'core',
     title: '异常处理',
@@ -298,6 +307,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '3.3-集合框架概览',
+    key: true,
     level: 3,
     kind: 'core',
     title: '集合框架概览',
@@ -318,6 +328,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '3.5-HashMap与Set',
+    key: true,
     level: 3,
     kind: 'core',
     title: 'HashMap / HashSet / TreeMap',
@@ -442,6 +453,7 @@ export const coreNodes: SkillNode[] = [
   // L5 并发与进阶
   makeNode({
     id: '5.1-多线程基础',
+    key: true,
     level: 5,
     kind: 'core',
     title: '多线程基础 Thread/Runnable',
@@ -452,6 +464,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '5.2-线程同步与锁',
+    key: true,
     level: 5,
     kind: 'core',
     title: '线程同步与锁',
@@ -472,6 +485,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '5.4-Lambda表达式',
+    key: true,
     level: 5,
     kind: 'core',
     title: 'Lambda 表达式',
@@ -482,6 +496,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '5.5-StreamAPI',
+    key: true,
     level: 5,
     kind: 'core',
     title: 'Stream API',
@@ -544,6 +559,7 @@ export const coreNodes: SkillNode[] = [
   // L6 工程实践
   makeNode({
     id: '6.1-Maven与Gradle',
+    key: true,
     level: 6,
     kind: 'core',
     title: 'Maven / Gradle 构建',
@@ -604,6 +620,7 @@ export const coreNodes: SkillNode[] = [
   }),
   makeNode({
     id: '6.7-完整小项目雏形',
+    key: true,
     level: 6,
     kind: 'milestone',
     title: '实战：完整小项目雏形',
