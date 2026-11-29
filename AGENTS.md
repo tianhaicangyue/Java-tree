@@ -15,7 +15,7 @@
 ## 不可违背的决策
 
 1. **技术栈固定**：React + TypeScript + Vite + Zustand + Tailwind + AntV G6 + localStorage（纯前端、无后端、无需登录）
-2. **可视化用 G6 的 Graph + `dagre` 布局，不用 TreeGraph**（技能树是 DAG，一个节点可有多个前置）
+2. **可视化采用自研 SVG 按层布局，不用 TreeGraph**（T3.0 spike 证实 G6 dagre 在 57 节点多前置 DAG 下连线可读性不足；按业务 level 固定分层）
 3. **解锁逻辑做成纯函数**，放 `src/logic/` 并配单测；状态与 UI 分离
 4. **57 节点数据放 `src/data/core.ts`**，与代码解耦；MVP 阶段 content 允许占位
 5. **进度结构带 `version` 字段**，预留迁移

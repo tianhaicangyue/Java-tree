@@ -10,7 +10,7 @@
 
 1. **技术栈**：React + TypeScript + Vite + Zustand + Tailwind + AntV G6 + localStorage
 2. **纯前端、无后端、无需登录**，进度存 localStorage，支持导出/导入 JSON
-3. **可视化用 G6 的 Graph + dagre 布局，不是 TreeGraph**（技能树是 DAG，一个节点可有多个前置）
+3. **可视化采用自研 SVG 按层布局，不是 TreeGraph**（T3.0 spike 证实 G6 dagre 在 57 节点多前置 DAG 下连线可读性不足；按业务 level 固定分层）
 4. **解锁逻辑做成纯函数**，放 `src/logic/`，配单测；状态与 UI 分离
 5. **内容与代码解耦**：57 节点数据放 `src/data/core.ts`，MVP 阶段 content 允许留空占位
 6. **视觉：游戏风**（暗色背景 + 霓虹发光 + 三类动效：解锁光效 / XP 上浮 / 徽章弹出）
@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0、E1、E2 已完成（含 store、解锁、推荐、持久化与导入导出）。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、E2 已完成；T3.0 G6 spike 后 D1 已调整为自研 SVG 按层布局。下一步任务见 `docs/progress.md`。

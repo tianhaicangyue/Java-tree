@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-React + TypeScript + Vite + React Router + Zustand + Tailwind CSS + AntV G6；代码高亮使用 Shiki，单元测试使用 Vitest。
+React + TypeScript + Vite + React Router + Zustand + Tailwind CSS + 自研 SVG 技能树（按业务 level 分层）；代码高亮使用 Shiki，单元测试使用 Vitest。
 
 ## 本地命令
 
