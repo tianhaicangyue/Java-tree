@@ -29,7 +29,7 @@
 src/
 ├─ components/   # 画布、节点详情抽屉、推荐卡片等
 ├─ pages/        # 总览 / 路径 / 成就 / 设置
-├─ data/         # core.ts（57 节点骨架数据）
+├─ data/         # types.ts 数据模型、core.ts（57 节点骨架数据）
 ├─ store/        # zustand（进度状态）
 ├─ logic/        # 纯函数：解锁 / 推荐 / XP等级 / 校验
 └─ styles/
@@ -102,4 +102,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0 工程搭建已完成（T0.1 / T0.2 / T0.3）。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0 工程搭建与 T1.1 类型定义已完成。下一步任务见 `docs/progress.md`。
