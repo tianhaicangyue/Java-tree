@@ -102,4 +102,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，T0.1 项目初始化和 T0.2 基础依赖配置已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0 工程搭建已完成（T0.1 / T0.2 / T0.3）。下一步任务见 `docs/progress.md`。

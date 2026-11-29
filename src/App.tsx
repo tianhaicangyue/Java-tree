@@ -1,12 +1,22 @@
-import './App.css'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AppLayout } from './components/AppLayout'
+import { AchievementsPage } from './pages/AchievementsPage'
+import { OverviewPage } from './pages/OverviewPage'
+import { PathPage } from './pages/PathPage'
+import { SettingsPage } from './pages/SettingsPage'
 
 function App() {
   return (
-    <main className="boot-screen antialiased">
-      <p className="boot-screen__eyebrow">JAVA SKILL TREE</p>
-      <h1>Java 学习技能树</h1>
-      <p className="boot-screen__status">Phase 1 · 项目初始化完成</p>
-    </main>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<Navigate to="/overview" replace />} />
+        <Route path="overview" element={<OverviewPage />} />
+        <Route path="path" element={<PathPage />} />
+        <Route path="achievements" element={<AchievementsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/overview" replace />} />
+      </Route>
+    </Routes>
   )
 }
 
