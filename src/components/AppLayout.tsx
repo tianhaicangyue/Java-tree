@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { ProgressSummary } from './ProgressSummary'
 
 const navItems = [
   { to: '/overview', label: '总览', icon: '⚡' },
@@ -32,25 +33,28 @@ export function AppLayout() {
             </span>
           </NavLink>
 
-          <nav aria-label="主导航" className="flex gap-1 overflow-x-auto pb-1 sm:pb-0">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  [
-                    'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-cyan-400/15 text-cyan-100 shadow-[inset_0_0_0_1px_rgb(34_211_238_/_0.18)]'
-                      : 'text-slate-400 hover:bg-white/5 hover:text-slate-100',
-                  ].join(' ')
-                }
-              >
-                <span aria-hidden="true">{item.icon}</span>
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <nav aria-label="主导航" className="flex gap-1 overflow-x-auto pb-1 sm:pb-0">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    [
+                      'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-cyan-400/15 text-cyan-100 shadow-[inset_0_0_0_1px_rgb(34_211_238_/_0.18)]'
+                        : 'text-slate-400 hover:bg-white/5 hover:text-slate-100',
+                    ].join(' ')
+                  }
+                >
+                  <span aria-hidden="true">{item.icon}</span>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <ProgressSummary />
+          </div>
         </div>
       </header>
 

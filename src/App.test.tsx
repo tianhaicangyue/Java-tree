@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
+import { useProgressStore } from './store/progressStore'
 
 const routes = [
   { path: '/overview', pageId: 'overview' },
@@ -18,10 +19,22 @@ function renderAt(path: string) {
   )
 }
 
+afterEach(() => {
+  useProgressStore.getState().reset()
+})
+
 describe('App routes', () => {
   for (const route of routes) {
     it(`renders the ${route.pageId} page`, () => {
       expect(renderAt(route.path)).toContain(`data-page="${route.pageId}"`)
     })
   }
+
+  it('renders the progress HUD with store data', () => {
+    const html = renderAt('/overview')
+
+    expect(html).toContain('data-level="1"')
+    expect(html).toContain('data-xp="0"')
+    expect(html).toContain('data-mastered="0"')
+  })
 })

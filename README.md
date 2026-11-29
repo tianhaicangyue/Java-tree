@@ -31,3 +31,13 @@ src/
 ├─ pages/        页面
 └─ styles/       样式
 ```
+
+## 开发调试
+
+`pnpm dev` 启动后，可在浏览器控制台直接操作进度 store：
+
+```js
+window.__JAVA_SKILL_TREE_STORE__.getState().startNode('0.1-认识Java')
+window.__JAVA_SKILL_TREE_STORE__.getState().masterNode('0.1-认识Java')
+window.__JAVA_SKILL_TREE_STORE__.getState().reset()
+```
