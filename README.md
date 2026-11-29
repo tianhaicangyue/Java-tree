@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-React + TypeScript + Vite。Zustand、Tailwind CSS、AntV G6 与 Vitest 将在后续任务中配置。
+React + TypeScript + Vite + Zustand + Tailwind CSS + AntV G6；代码高亮使用 Shiki，单元测试使用 Vitest。
 
 ## 本地命令
 
