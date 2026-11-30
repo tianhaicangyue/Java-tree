@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { coreNodes } from '../data/core'
 import type { NodeStatus } from '../data/types'
 import {
@@ -13,6 +13,7 @@ import {
   type CanvasViewport,
 } from '../logic/canvasViewport'
 import { useProgressStore } from '../store/progressStore'
+import { NodeDetailDrawer } from './NodeDetailDrawer'
 
 const STATUS_META = {
   locked: {
@@ -97,6 +98,7 @@ interface SkillNodeShapeProps {
   status: NodeStatus
   selected: boolean
   onSelect: (nodeId: string) => void
+  onActivate: (nodeId: string) => void
   onHover: (event: MouseEvent<SVGGElement>, nodeId: string) => void
   onLeave: () => void
 }
@@ -106,6 +108,7 @@ function SkillNodeShape({
   status,
   selected,
   onSelect,
+  onActivate,
   onHover,
   onLeave,
 }: SkillNodeShapeProps) {
@@ -115,10 +118,10 @@ function SkillNodeShape({
   const top = y - height / 2
   const kindMarker = node.key && node.kind === 'core' ? '◆' : KIND_MARKER[node.kind]
 
-  function handleKeyDown(event: KeyboardEvent<SVGGElement>) {
+  function handleKeyDown(event: ReactKeyboardEvent<SVGGElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      onSelect(node.id)
+      onActivate(node.id)
     }
   }
 
@@ -134,7 +137,7 @@ function SkillNodeShape({
       aria-label={`${node.title}，${statusStyle.label}`}
       aria-pressed={selected}
       className="skill-tree-node cursor-pointer outline-none"
-      onClick={() => onSelect(node.id)}
+      onClick={() => onActivate(node.id)}
       onFocus={() => onSelect(node.id)}
       onKeyDown={handleKeyDown}
       onMouseEnter={(event) => onHover(event, node.id)}
@@ -221,6 +224,7 @@ export function SkillTreeCanvas() {
   const layout = useMemo(() => createSkillTreeLayout(coreNodes), [])
   const progressNodes = useProgressStore((state) => state.nodes)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
+  const [drawerNodeId, setDrawerNodeId] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
   const [view, setView] = useState<CanvasViewport>({ ...DEFAULT_CANVAS_VIEWPORT })
   const [isPanning, setIsPanning] = useState(false)
@@ -285,6 +289,25 @@ export function SkillTreeCanvas() {
   }
 
   useEffect(() => {
+    if (!drawerNodeId) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setDrawerNodeId(null)
+        setSelectedNodeId(null)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [drawerNodeId])
+  useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
 
@@ -310,6 +333,12 @@ export function SkillTreeCanvas() {
     return () => svg.removeEventListener('wheel', handleWheel)
   }, [])
 
+  const drawerNode = drawerNodeId
+    ? coreNodes.find((node) => node.id === drawerNodeId)
+    : undefined
+  const drawerStatus = drawerNode
+    ? (progressNodes[drawerNode.id]?.status ?? 'locked')
+    : undefined
   const hoveredLayoutNode = hover
     ? layout.nodes.find((node) => node.node.id === hover.nodeId)
     : undefined
@@ -318,6 +347,16 @@ export function SkillTreeCanvas() {
     ? (progressNodes[hoveredNode.id]?.status ?? 'locked')
     : undefined
 
+  function openNodeDrawer(nodeId: string) {
+    setSelectedNodeId(nodeId)
+    setDrawerNodeId(nodeId)
+    setHover(null)
+  }
+
+  function closeNodeDrawer() {
+    setDrawerNodeId(null)
+    setSelectedNodeId(null)
+  }
   function handleHover(event: MouseEvent<SVGGElement>, nodeId: string) {
     const container = canvasRef.current
     if (!container) return
@@ -485,6 +524,7 @@ export function SkillTreeCanvas() {
                   status={progressNodes[layoutNode.node.id]?.status ?? 'locked'}
                   selected={selectedNodeId === layoutNode.node.id}
                   onSelect={setSelectedNodeId}
+                  onActivate={openNodeDrawer}
                   onHover={handleHover}
                   onLeave={() => setHover(null)}
                 />
@@ -562,8 +602,16 @@ export function SkillTreeCanvas() {
       </div>
 
       <p className="text-xs leading-5 text-slate-500">
-        状态图例：锁定为灰暗、可学为霓虹发光、学习中为半亮、已掌握为点亮；点击节点显示白色选中描边，使用右上角控件缩放或复位。
+        状态图例：锁定为灰暗、可学为霓虹发光、学习中为半亮、已掌握为点亮；点击节点会打开右侧详情抽屉，使用右上角控件缩放或复位。
       </p>
+
+      {drawerNode && drawerStatus ? (
+        <NodeDetailDrawer
+          node={drawerNode}
+          status={drawerStatus}
+          onClose={closeNodeDrawer}
+        />
+      ) : null}
     </section>
   )
 }
