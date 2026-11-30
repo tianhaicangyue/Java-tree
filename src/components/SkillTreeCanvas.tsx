@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { coreNodes } from '../data/core'
-import type { NodeStatus } from '../data/types'
+import type { NodeStatus, SkillNode } from '../data/types'
 import {
   createSkillTreeLayout,
   type SkillTreeLayoutNode,
 } from '../logic/skillTreeLayout'
 import {
+  centerViewportOnPoint,
   DEFAULT_CANVAS_VIEWPORT,
   panViewport,
   zoomViewportAt,
   type CanvasPoint,
   type CanvasViewport,
 } from '../logic/canvasViewport'
+import { collectUpstreamPath } from '../logic/skillPath'
 import { useProgressStore } from '../store/progressStore'
 import { NodeDetailDrawer } from './NodeDetailDrawer'
+import { SkillTreeSearch } from './SkillTreeSearch'
 
 const STATUS_META = {
   locked: {
@@ -97,6 +100,7 @@ interface SkillNodeShapeProps {
   layoutNode: SkillTreeLayoutNode
   status: NodeStatus
   selected: boolean
+  dimmed: boolean
   onSelect: (nodeId: string) => void
   onActivate: (nodeId: string) => void
   onHover: (event: MouseEvent<SVGGElement>, nodeId: string) => void
@@ -107,6 +111,7 @@ function SkillNodeShape({
   layoutNode,
   status,
   selected,
+  dimmed,
   onSelect,
   onActivate,
   onHover,
@@ -136,6 +141,7 @@ function SkillNodeShape({
       tabIndex={0}
       aria-label={`${node.title}，${statusStyle.label}`}
       aria-pressed={selected}
+      opacity={dimmed ? 0.28 : 1}
       className="skill-tree-node cursor-pointer outline-none"
       onClick={() => onActivate(node.id)}
       onFocus={() => onSelect(node.id)}
@@ -225,6 +231,7 @@ export function SkillTreeCanvas() {
   const progressNodes = useProgressStore((state) => state.nodes)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [drawerNodeId, setDrawerNodeId] = useState<string | null>(null)
+  const [pathTargetNodeId, setPathTargetNodeId] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
   const [view, setView] = useState<CanvasViewport>({ ...DEFAULT_CANVAS_VIEWPORT })
   const [isPanning, setIsPanning] = useState(false)
@@ -333,6 +340,18 @@ export function SkillTreeCanvas() {
     return () => svg.removeEventListener('wheel', handleWheel)
   }, [])
 
+  const pathHighlight = useMemo(
+    () =>
+      pathTargetNodeId
+        ? collectUpstreamPath(coreNodes, pathTargetNodeId)
+        : { nodeIds: [], edgeIds: [] },
+    [pathTargetNodeId],
+  )
+  const highlightedNodeIds = useMemo(() => new Set(pathHighlight.nodeIds), [pathHighlight])
+  const highlightedEdgeIds = useMemo(() => new Set(pathHighlight.edgeIds), [pathHighlight])
+  const pathTargetNode = pathTargetNodeId
+    ? coreNodes.find((node) => node.id === pathTargetNodeId)
+    : undefined
   const drawerNode = drawerNodeId
     ? coreNodes.find((node) => node.id === drawerNodeId)
     : undefined
@@ -347,9 +366,27 @@ export function SkillTreeCanvas() {
     ? (progressNodes[hoveredNode.id]?.status ?? 'locked')
     : undefined
 
+  function locateNode(node: SkillNode) {
+    const layoutNode = layout.nodes.find((candidate) => candidate.node.id === node.id)
+    if (!layoutNode) return
+
+    commitView(
+      centerViewportOnPoint(
+        viewRef.current,
+        { x: layoutNode.x, y: layoutNode.y },
+        { x: layout.width, y: layout.height },
+        Math.max(viewRef.current.scale, 1),
+      ),
+    )
+    setSelectedNodeId(node.id)
+    setPathTargetNodeId(node.id)
+    setHover(null)
+  }
+
   function openNodeDrawer(nodeId: string) {
     setSelectedNodeId(nodeId)
     setDrawerNodeId(nodeId)
+    setPathTargetNodeId(null)
     setHover(null)
   }
 
@@ -383,16 +420,19 @@ export function SkillTreeCanvas() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 text-xs text-slate-400">
-          <span className="rounded-lg border border-white/8 bg-slate-950/60 px-3 py-2">
-            57 节点
-          </span>
-          <span className="rounded-lg border border-white/8 bg-slate-950/60 px-3 py-2">
-            78 条依赖
-          </span>
-          <span className="rounded-lg border border-white/8 bg-slate-950/60 px-3 py-2">
-            7 层级
-          </span>
+        <div className="flex w-full flex-col gap-3 text-xs text-slate-400 lg:w-80">
+          <SkillTreeSearch nodes={coreNodes} onSelect={locateNode} />
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-lg border border-white/8 bg-slate-950/60 px-3 py-2">
+              57 节点
+            </span>
+            <span className="rounded-lg border border-white/8 bg-slate-950/60 px-3 py-2">
+              78 条依赖
+            </span>
+            <span className="rounded-lg border border-white/8 bg-slate-950/60 px-3 py-2">
+              7 层级
+            </span>
+          </div>
         </div>
       </header>
 
@@ -416,7 +456,20 @@ export function SkillTreeCanvas() {
               <span className="text-slate-400">◇</span> 支线
             </span>
           </div>
-          <span>自研 SVG · 滚轮缩放 · 拖拽平移</span>
+          {pathTargetNode ? (
+            <span className="flex items-center gap-2 text-cyan-200/80">
+              路径：{pathTargetNode.title}
+              <button
+                type="button"
+                onClick={() => setPathTargetNodeId(null)}
+                className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-slate-400 hover:text-white"
+              >
+                清除
+              </button>
+            </span>
+          ) : (
+            <span>自研 SVG · 滚轮缩放 · 拖拽平移</span>
+          )}
         </div>
 
         <div ref={canvasRef} className="relative">
@@ -501,19 +554,24 @@ export function SkillTreeCanvas() {
             ))}
 
             <g aria-label="前置依赖连线">
-              {layout.edges.map((edge) => (
-                <path
-                  key={edge.id}
-                  data-edge-id={edge.id}
-                  d={edge.path}
-                  fill="none"
-                  stroke={edge.sameLevel ? '#43698d' : '#31577d'}
-                  strokeWidth={edge.sameLevel ? 1 : 1.1}
-                  strokeDasharray={edge.sameLevel ? '4 4' : undefined}
-                  opacity={edge.sameLevel ? 0.65 : 0.7}
-                  markerEnd="url(#skill-arrow)"
-                />
-              ))}
+              {layout.edges.map((edge) => {
+                const hasPath = Boolean(pathTargetNodeId)
+                const highlighted = hasPath && highlightedEdgeIds.has(edge.id)
+
+                return (
+                  <path
+                    key={edge.id}
+                    data-edge-id={edge.id}
+                    d={edge.path}
+                    fill="none"
+                    stroke={highlighted ? '#67e8f9' : edge.sameLevel ? '#43698d' : '#31577d'}
+                    strokeWidth={highlighted ? 2 : edge.sameLevel ? 1 : 1.1}
+                    strokeDasharray={edge.sameLevel && !highlighted ? '4 4' : undefined}
+                    opacity={hasPath ? (highlighted ? 0.95 : 0.08) : edge.sameLevel ? 0.65 : 0.7}
+                    markerEnd="url(#skill-arrow)"
+                  />
+                )
+              })}
             </g>
 
             <g aria-label="技能节点">
@@ -523,6 +581,7 @@ export function SkillTreeCanvas() {
                   layoutNode={layoutNode}
                   status={progressNodes[layoutNode.node.id]?.status ?? 'locked'}
                   selected={selectedNodeId === layoutNode.node.id}
+                  dimmed={Boolean(pathTargetNodeId) && !highlightedNodeIds.has(layoutNode.node.id)}
                   onSelect={setSelectedNodeId}
                   onActivate={openNodeDrawer}
                   onHover={handleHover}
@@ -602,7 +661,7 @@ export function SkillTreeCanvas() {
       </div>
 
       <p className="text-xs leading-5 text-slate-500">
-        状态图例：锁定为灰暗、可学为霓虹发光、学习中为半亮、已掌握为点亮；点击节点会打开右侧详情抽屉，使用右上角控件缩放或复位。
+        搜索支持节点名与标签；定位后自动居中并高亮从起点到目标节点的上游路径。点击节点会打开右侧详情抽屉。
       </p>
 
       {drawerNode && drawerStatus ? (

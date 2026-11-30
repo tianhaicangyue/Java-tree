@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  centerViewportOnPoint,
   clampCanvasScale,
   contentPointAt,
   DEFAULT_CANVAS_VIEWPORT,
@@ -27,6 +28,18 @@ describe('canvasViewport', () => {
     expect(clampCanvasScale(1.25)).toBe(1.25)
   })
 
+  it('centers a content point in the viewport', () => {
+    const centered = centerViewportOnPoint(
+      { scale: 0.8, x: 10, y: -20 },
+      { x: 400, y: 200 },
+      { x: 1600, y: 900 },
+      1,
+    )
+
+    expect(centered.scale).toBe(1)
+    expect(centered.x).toBe(400)
+    expect(centered.y).toBe(250)
+  })
   it('pans relative to the current viewport', () => {
     expect(panViewport({ scale: 1.2, x: 10, y: -5 }, 30, 12)).toEqual({
       scale: 1.2,

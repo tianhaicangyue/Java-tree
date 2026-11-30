@@ -53,3 +53,18 @@ export function panViewport(
     y: viewport.y + deltaY,
   }
 }
+/** 将内容坐标点移动到视口中心，并按需调整缩放。 */
+export function centerViewportOnPoint(
+  viewport: CanvasViewport,
+  point: CanvasPoint,
+  viewportSize: CanvasPoint,
+  targetScale = viewport.scale,
+): CanvasViewport {
+  const scale = clampCanvasScale(targetScale)
+
+  return {
+    scale,
+    x: viewportSize.x / 2 - point.x * scale,
+    y: viewportSize.y / 2 - point.y * scale,
+  }
+}
