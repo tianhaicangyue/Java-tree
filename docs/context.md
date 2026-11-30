@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0、E1、E2 已完成；T3.2 节点状态着色已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、E2 已完成；T3.3 画布缩放、平移与复位已完成。下一步任务见 `docs/progress.md`。

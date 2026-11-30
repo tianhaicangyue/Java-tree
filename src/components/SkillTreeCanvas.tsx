@@ -1,10 +1,17 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { coreNodes } from '../data/core'
 import type { NodeStatus } from '../data/types'
 import {
   createSkillTreeLayout,
   type SkillTreeLayoutNode,
 } from '../logic/skillTreeLayout'
+import {
+  DEFAULT_CANVAS_VIEWPORT,
+  panViewport,
+  zoomViewportAt,
+  type CanvasPoint,
+  type CanvasViewport,
+} from '../logic/canvasViewport'
 import { useProgressStore } from '../store/progressStore'
 
 const STATUS_META = {
@@ -64,6 +71,23 @@ interface HoverState {
   y: number
 }
 
+interface DragState {
+  pointerId: number
+  start: CanvasPoint
+  origin: CanvasPoint
+}
+
+function clientToCanvasPoint(
+  svg: SVGSVGElement,
+  clientX: number,
+  clientY: number,
+): CanvasPoint | null {
+  const matrix = svg.getScreenCTM()
+  if (!matrix) return null
+
+  const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse())
+  return { x: point.x, y: point.y }
+}
 function shortTitle(title: string): string {
   return title.length > 10 ? `${title.slice(0, 10)}…` : title
 }
@@ -116,6 +140,7 @@ function SkillNodeShape({
       onMouseEnter={(event) => onHover(event, node.id)}
       onMouseMove={(event) => onHover(event, node.id)}
       onMouseLeave={onLeave}
+      onPointerDown={(event) => event.stopPropagation()}
     >
       <title>{`${node.title} · ${statusStyle.label}`}</title>
 
@@ -197,7 +222,93 @@ export function SkillTreeCanvas() {
   const progressNodes = useProgressStore((state) => state.nodes)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
+  const [view, setView] = useState<CanvasViewport>({ ...DEFAULT_CANVAS_VIEWPORT })
+  const [isPanning, setIsPanning] = useState(false)
   const canvasRef = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const viewRef = useRef(view)
+  const dragRef = useRef<DragState | null>(null)
+
+  function commitView(nextView: CanvasViewport) {
+    viewRef.current = nextView
+    setView(nextView)
+  }
+
+  function zoomBy(factor: number) {
+    const anchor = { x: layout.width / 2, y: layout.height / 2 }
+    commitView(zoomViewportAt(viewRef.current, viewRef.current.scale * factor, anchor))
+  }
+
+  function resetView() {
+    dragRef.current = null
+    setIsPanning(false)
+    commitView({ ...DEFAULT_CANVAS_VIEWPORT })
+  }
+
+  function handleCanvasPointerDown(event: PointerEvent<SVGSVGElement>) {
+    if (event.button !== 0 || !svgRef.current) return
+
+    const start = clientToCanvasPoint(svgRef.current, event.clientX, event.clientY)
+    if (!start) return
+
+    dragRef.current = {
+      pointerId: event.pointerId,
+      start,
+      origin: { x: viewRef.current.x, y: viewRef.current.y },
+    }
+    svgRef.current.setPointerCapture(event.pointerId)
+    setIsPanning(true)
+  }
+
+  function handleCanvasPointerMove(event: PointerEvent<SVGSVGElement>) {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId || !svgRef.current) return
+
+    const current = clientToCanvasPoint(svgRef.current, event.clientX, event.clientY)
+    if (!current) return
+
+    commitView(
+      panViewport(
+        { ...viewRef.current, x: drag.origin.x, y: drag.origin.y },
+        current.x - drag.start.x,
+        current.y - drag.start.y,
+      ),
+    )
+  }
+
+  function handleCanvasPointerEnd(event: PointerEvent<SVGSVGElement>) {
+    if (dragRef.current?.pointerId !== event.pointerId) return
+
+    dragRef.current = null
+    setIsPanning(false)
+    svgRef.current?.releasePointerCapture(event.pointerId)
+  }
+
+  useEffect(() => {
+    const svg = svgRef.current
+    if (!svg) return
+
+    function handleWheel(event: WheelEvent) {
+      event.preventDefault()
+      const currentSvg = svgRef.current
+      if (!currentSvg) return
+
+      const anchor = clientToCanvasPoint(currentSvg, event.clientX, event.clientY)
+      if (!anchor) return
+
+      const factor = Math.exp(-event.deltaY * 0.0015)
+      const nextView = zoomViewportAt(
+        viewRef.current,
+        viewRef.current.scale * factor,
+        anchor,
+      )
+      viewRef.current = nextView
+      setView(nextView)
+    }
+
+    svg.addEventListener('wheel', handleWheel, { passive: false })
+    return () => svg.removeEventListener('wheel', handleWheel)
+  }, [])
 
   const hoveredLayoutNode = hover
     ? layout.nodes.find((node) => node.node.id === hover.nodeId)
@@ -266,16 +377,24 @@ export function SkillTreeCanvas() {
               <span className="text-slate-400">◇</span> 支线
             </span>
           </div>
-          <span>自研 SVG · 按业务 level 列布局</span>
+          <span>自研 SVG · 滚轮缩放 · 拖拽平移</span>
         </div>
 
         <div ref={canvasRef} className="relative">
           <svg
+            ref={svgRef}
             viewBox={`0 0 ${layout.width} ${layout.height}`}
             role="img"
             aria-labelledby="skill-tree-title skill-tree-description"
-            className="block h-auto min-w-[1120px] w-full"
+            className={[
+              'block h-auto min-w-[1120px] w-full touch-none select-none',
+              isPanning ? 'cursor-grabbing' : 'cursor-grab',
+            ].join(' ')}
             preserveAspectRatio="xMidYMid meet"
+            onPointerDown={handleCanvasPointerDown}
+            onPointerMove={handleCanvasPointerMove}
+            onPointerUp={handleCanvasPointerEnd}
+            onPointerCancel={handleCanvasPointerEnd}
           >
             <title id="skill-tree-title">Java 核心技能树</title>
             <desc id="skill-tree-description">
@@ -305,12 +424,13 @@ export function SkillTreeCanvas() {
             </defs>
 
             <rect width={layout.width} height={layout.height} fill="#020617" />
-            <rect
-              width={layout.width}
-              height={layout.height}
-              fill="url(#skill-grid)"
-              opacity="0.45"
-            />
+            <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+              <rect
+                width={layout.width}
+                height={layout.height}
+                fill="url(#skill-grid)"
+                opacity="0.45"
+              />
 
             {layout.levels.map((level) => (
               <g key={level.level} data-level-band={level.level}>
@@ -370,7 +490,41 @@ export function SkillTreeCanvas() {
                 />
               ))}
             </g>
+            </g>
           </svg>
+
+          <div className="absolute right-3 top-3 z-30 flex items-center gap-1 rounded-xl border border-white/10 bg-[#071426]/90 p-1 shadow-lg backdrop-blur">
+            <button
+              type="button"
+              onClick={() => zoomBy(1 / 1.18)}
+              aria-label="缩小画布"
+              className="grid size-8 place-items-center rounded-lg text-lg text-slate-300 hover:bg-white/8 hover:text-white"
+            >
+              −
+            </button>
+            <span
+              aria-live="polite"
+              className="min-w-12 text-center text-[10px] font-medium text-slate-400"
+            >
+              {Math.round(view.scale * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => zoomBy(1.18)}
+              aria-label="放大画布"
+              className="grid size-8 place-items-center rounded-lg text-lg text-slate-300 hover:bg-white/8 hover:text-white"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={resetView}
+              aria-label="复位画布"
+              className="rounded-lg px-2 py-2 text-[10px] font-medium text-slate-400 hover:bg-white/8 hover:text-white"
+            >
+              复位
+            </button>
+          </div>
 
           {hoveredNode && hoveredStatus && hover ? (
             <div
@@ -408,7 +562,7 @@ export function SkillTreeCanvas() {
       </div>
 
       <p className="text-xs leading-5 text-slate-500">
-        状态图例：锁定为灰暗、可学为霓虹发光、学习中为半亮、已掌握为点亮；点击节点可查看白色选中描边。
+        状态图例：锁定为灰暗、可学为霓虹发光、学习中为半亮、已掌握为点亮；点击节点显示白色选中描边，使用右上角控件缩放或复位。
       </p>
     </section>
   )
