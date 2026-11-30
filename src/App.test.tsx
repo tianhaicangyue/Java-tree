@@ -30,6 +30,13 @@ describe('App routes', () => {
     })
   }
 
+  it('maps stored progress to node status attributes', () => {
+    const html = renderAt('/overview')
+
+    expect(html).toMatch(/data-node-id="0\.1-认识Java"[^>]*data-status="available"/)
+    expect(html).toMatch(/data-node-id="1\.1-变量与基本数据类型"[^>]*data-status="locked"/)
+    expect(html).toMatch(/data-node-id="6\.5-Git版本控制"[^>]*data-status="available"/)
+  })
   it('renders the progress HUD with store data', () => {
     const html = renderAt('/overview')
 

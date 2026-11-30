@@ -1,43 +1,102 @@
-import { useMemo } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { coreNodes } from '../data/core'
-import type { SkillNode } from '../data/types'
-import { createSkillTreeLayout, type SkillTreeLayoutNode } from '../logic/skillTreeLayout'
+import type { NodeStatus } from '../data/types'
+import {
+  createSkillTreeLayout,
+  type SkillTreeLayoutNode,
+} from '../logic/skillTreeLayout'
+import { useProgressStore } from '../store/progressStore'
 
-const KIND_STYLE = {
-  core: {
-    fill: '#0b1735',
-    stroke: '#2d8cff',
-    label: '#dbeafe',
+const STATUS_META = {
+  locked: {
+    label: '锁定',
+    icon: '○',
+    fill: '#0a1220',
+    stroke: '#334155',
+    text: '#64748b',
+    opacity: 0.72,
+    glow: null,
   },
-  side: {
-    fill: '#111827',
-    stroke: '#64748b',
-    label: '#cbd5e1',
+  available: {
+    label: '可学',
+    icon: '✦',
+    fill: '#08243d',
+    stroke: '#67e8f9',
+    text: '#ecfeff',
+    opacity: 1,
+    glow: '#22d3ee',
   },
-  milestone: {
-    fill: '#241b10',
-    stroke: '#fbbf24',
-    label: '#fde68a',
+  'in-progress': {
+    label: '学习中',
+    icon: '◐',
+    fill: '#102446',
+    stroke: '#60a5fa',
+    text: '#dbeafe',
+    opacity: 0.92,
+    glow: null,
+  },
+  mastered: {
+    label: '已掌握',
+    icon: '✓',
+    fill: '#062a35',
+    stroke: '#2dd4bf',
+    text: '#ccfbf1',
+    opacity: 1,
+    glow: '#2dd4bf',
   },
 } as const
 
-function nodeMarker(node: SkillNode): string {
-  if (node.kind === 'milestone') return '★'
-  if (node.kind === 'side') return '◇'
-  if (node.key) return '◆'
-  return ''
+const KIND_MARKER = {
+  core: '',
+  side: '◇',
+  milestone: '★',
+} as const
+
+const KIND_MARKER_COLOR = {
+  core: '#22d3ee',
+  side: '#94a3b8',
+  milestone: '#fbbf24',
+} as const
+
+interface HoverState {
+  nodeId: string
+  x: number
+  y: number
 }
 
 function shortTitle(title: string): string {
   return title.length > 10 ? `${title.slice(0, 10)}…` : title
 }
 
-function SkillNodeShape({ layoutNode }: { layoutNode: SkillTreeLayoutNode }) {
+interface SkillNodeShapeProps {
+  layoutNode: SkillTreeLayoutNode
+  status: NodeStatus
+  selected: boolean
+  onSelect: (nodeId: string) => void
+  onHover: (event: MouseEvent<SVGGElement>, nodeId: string) => void
+  onLeave: () => void
+}
+
+function SkillNodeShape({
+  layoutNode,
+  status,
+  selected,
+  onSelect,
+  onHover,
+  onLeave,
+}: SkillNodeShapeProps) {
   const { node, x, y, width, height } = layoutNode
-  const style = KIND_STYLE[node.kind]
+  const statusStyle = STATUS_META[status]
   const left = x - width / 2
   const top = y - height / 2
-  const marker = nodeMarker(node)
+  const kindMarker = node.key && node.kind === 'core' ? '◆' : KIND_MARKER[node.kind]
+
+  function handleKeyDown(event: KeyboardEvent<SVGGElement>) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onSelect(node.id)
+    }
+  }
 
   return (
     <g
@@ -45,36 +104,89 @@ function SkillNodeShape({ layoutNode }: { layoutNode: SkillTreeLayoutNode }) {
       data-level={node.level}
       data-kind={node.kind}
       data-key={node.key ?? false}
-      className="skill-tree-node"
+      data-status={status}
+      role="button"
+      tabIndex={0}
+      aria-label={`${node.title}，${statusStyle.label}`}
+      aria-pressed={selected}
+      className="skill-tree-node cursor-pointer outline-none"
+      onClick={() => onSelect(node.id)}
+      onFocus={() => onSelect(node.id)}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={(event) => onHover(event, node.id)}
+      onMouseMove={(event) => onHover(event, node.id)}
+      onMouseLeave={onLeave}
     >
-      <title>{`${node.title} · L${node.level} · ${node.content.summary}`}</title>
+      <title>{`${node.title} · ${statusStyle.label}`}</title>
+
+      {statusStyle.glow ? (
+        <rect
+          x={left - 1}
+          y={top - 1}
+          width={width + 2}
+          height={height + 2}
+          rx={10}
+          fill="none"
+          stroke={statusStyle.glow}
+          strokeWidth={4}
+          opacity={0.3}
+          filter="url(#node-glow)"
+        />
+      ) : null}
+
+      {selected ? (
+        <rect
+          x={left - 5}
+          y={top - 5}
+          width={width + 10}
+          height={height + 10}
+          rx={13}
+          fill="none"
+          stroke="#f8fafc"
+          strokeWidth={1.4}
+          strokeDasharray="7 4"
+        />
+      ) : null}
+
       <rect
         x={left}
         y={top}
         width={width}
         height={height}
         rx={9}
-        fill={style.fill}
-        stroke={node.key && node.kind === 'core' ? '#22d3ee' : style.stroke}
-        strokeWidth={node.key ? 2 : 1.2}
+        fill={statusStyle.fill}
+        stroke={statusStyle.stroke}
+        strokeWidth={node.key && status !== 'locked' ? 2 : 1.2}
         strokeDasharray={node.kind === 'side' ? '5 4' : undefined}
+        opacity={statusStyle.opacity}
       />
-      {marker ? (
+
+      {kindMarker ? (
         <text
           x={left + 12}
           y={y + 3.5}
-          fill={style.stroke}
+          fill={KIND_MARKER_COLOR[node.kind]}
           fontSize={9}
           textAnchor="middle"
         >
-          {marker}
+          {kindMarker}
         </text>
       ) : null}
-      <text x={left + 23} y={y + 3.5} fill="#6f8aab" fontSize={7.5}>
+
+      <text x={left + 23} y={y + 3.5} fill={statusStyle.text} fontSize={7.5} opacity={0.72}>
         {node.id.split('-')[0]}
       </text>
-      <text x={left + 45} y={y + 3.5} fill={style.label} fontSize={10}>
+      <text x={left + 45} y={y + 3.5} fill={statusStyle.text} fontSize={10}>
         {shortTitle(node.title)}
+      </text>
+      <text
+        x={left + width - 11}
+        y={y + 3.5}
+        fill={statusStyle.stroke}
+        fontSize={9}
+        textAnchor="middle"
+      >
+        {statusStyle.icon}
       </text>
     </g>
   )
@@ -82,6 +194,29 @@ function SkillNodeShape({ layoutNode }: { layoutNode: SkillTreeLayoutNode }) {
 
 export function SkillTreeCanvas() {
   const layout = useMemo(() => createSkillTreeLayout(coreNodes), [])
+  const progressNodes = useProgressStore((state) => state.nodes)
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
+  const [hover, setHover] = useState<HoverState | null>(null)
+  const canvasRef = useRef<HTMLDivElement>(null)
+
+  const hoveredLayoutNode = hover
+    ? layout.nodes.find((node) => node.node.id === hover.nodeId)
+    : undefined
+  const hoveredNode = hoveredLayoutNode?.node
+  const hoveredStatus = hoveredNode
+    ? (progressNodes[hoveredNode.id]?.status ?? 'locked')
+    : undefined
+
+  function handleHover(event: MouseEvent<SVGGElement>, nodeId: string) {
+    const container = canvasRef.current
+    if (!container) return
+
+    const rect = container.getBoundingClientRect()
+    const tooltipWidth = 264
+    const x = Math.min(event.clientX - rect.left + 16, Math.max(12, rect.width - tooltipWidth - 12))
+    const y = Math.max(12, event.clientY - rect.top - 18)
+    setHover({ nodeId, x, y })
+  }
 
   return (
     <section className="space-y-5">
@@ -94,7 +229,7 @@ export function SkillTreeCanvas() {
             核心技能树
           </h1>
           <p className="mt-3 text-sm leading-6 text-slate-400">
-            按 7 个学习层级展开 57 个知识点，连线表示前置依赖。后续将在此画布加入状态着色、缩放与节点详情。
+            按 7 个学习层级展开 57 个知识点。节点状态由学习进度实时驱动，悬停查看摘要，点击标记当前节点。
           </p>
         </div>
 
@@ -113,111 +248,167 @@ export function SkillTreeCanvas() {
 
       <div className="overflow-x-auto rounded-2xl border border-cyan-300/20 bg-[#020617] shadow-[0_24px_80px_rgb(2_6_23_/_0.55)]">
         <div className="flex min-w-[1120px] flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3 text-xs text-slate-500">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            {(['locked', 'available', 'in-progress', 'mastered'] as const).map((status) => (
+              <span key={status} className="flex items-center gap-1.5">
+                <span style={{ color: STATUS_META[status].stroke }}>{STATUS_META[status].icon}</span>
+                {STATUS_META[status].label}
+              </span>
+            ))}
+            <span className="h-3 w-px bg-white/10" aria-hidden="true" />
             <span className="flex items-center gap-1.5">
-              <span className="text-cyan-300">◆</span> 关键节点
+              <span className="text-cyan-300">◆</span> 关键
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="text-amber-300">★</span> 实战里程碑
+              <span className="text-amber-300">★</span> 里程碑
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="text-slate-400">◇</span> 可选支线
+              <span className="text-slate-400">◇</span> 支线
             </span>
           </div>
           <span>自研 SVG · 按业务 level 列布局</span>
         </div>
 
-        <svg
-          viewBox={`0 0 ${layout.width} ${layout.height}`}
-          role="img"
-          aria-labelledby="skill-tree-title skill-tree-description"
-          className="block h-auto min-w-[1120px] w-full"
-          preserveAspectRatio="xMidYMid meet"
-        >
-          <title id="skill-tree-title">Java 核心技能树</title>
-          <desc id="skill-tree-description">
-            57 个节点按 7 个业务层级分列，连线表示节点之间的前置依赖。
-          </desc>
-          <defs>
-            <pattern id="skill-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#0f2742" strokeWidth="0.6" />
-            </pattern>
-            <marker
-              id="skill-arrow"
-              markerWidth="7"
-              markerHeight="7"
-              refX="6"
-              refY="3.5"
-              orient="auto"
-            >
-              <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#5b8fbd" />
-            </marker>
-          </defs>
-
-          <rect width={layout.width} height={layout.height} fill="#020617" />
-          <rect width={layout.width} height={layout.height} fill="url(#skill-grid)" opacity="0.45" />
-
-          {layout.levels.map((level) => (
-            <g key={level.level} data-level-band={level.level}>
-              <rect
-                x={level.x - level.width / 2}
-                y={58}
-                width={level.width}
-                height={layout.height - 82}
-                rx={18}
-                fill="#071426"
-                stroke="#123252"
-                strokeWidth="0.8"
-              />
-              <text
-                x={level.x}
-                y={32}
-                fill="#5f83a8"
-                fontSize={10}
-                fontWeight={600}
-                textAnchor="middle"
-                letterSpacing="0.08em"
+        <div ref={canvasRef} className="relative">
+          <svg
+            viewBox={`0 0 ${layout.width} ${layout.height}`}
+            role="img"
+            aria-labelledby="skill-tree-title skill-tree-description"
+            className="block h-auto min-w-[1120px] w-full"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <title id="skill-tree-title">Java 核心技能树</title>
+            <desc id="skill-tree-description">
+              57 个节点按 7 个业务层级分列，颜色表示锁定、可学、学习中和已掌握状态。
+            </desc>
+            <defs>
+              <pattern id="skill-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#0f2742" strokeWidth="0.6" />
+              </pattern>
+              <marker
+                id="skill-arrow"
+                markerWidth="7"
+                markerHeight="7"
+                refX="6"
+                refY="3.5"
+                orient="auto"
               >
-                {level.label}
-              </text>
-              <text
-                x={level.x}
-                y={47}
-                fill="#35526f"
-                fontSize={8}
-                textAnchor="middle"
-              >
-                {level.count} 节点
-              </text>
+                <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#5b8fbd" />
+              </marker>
+              <filter id="node-glow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <rect width={layout.width} height={layout.height} fill="#020617" />
+            <rect
+              width={layout.width}
+              height={layout.height}
+              fill="url(#skill-grid)"
+              opacity="0.45"
+            />
+
+            {layout.levels.map((level) => (
+              <g key={level.level} data-level-band={level.level}>
+                <rect
+                  x={level.x - level.width / 2}
+                  y={58}
+                  width={level.width}
+                  height={layout.height - 82}
+                  rx={18}
+                  fill="#071426"
+                  stroke="#123252"
+                  strokeWidth="0.8"
+                />
+                <text
+                  x={level.x}
+                  y={32}
+                  fill="#5f83a8"
+                  fontSize={10}
+                  fontWeight={600}
+                  textAnchor="middle"
+                  letterSpacing="0.08em"
+                >
+                  {level.label}
+                </text>
+                <text x={level.x} y={47} fill="#35526f" fontSize={8} textAnchor="middle">
+                  {level.count} 节点
+                </text>
+              </g>
+            ))}
+
+            <g aria-label="前置依赖连线">
+              {layout.edges.map((edge) => (
+                <path
+                  key={edge.id}
+                  data-edge-id={edge.id}
+                  d={edge.path}
+                  fill="none"
+                  stroke={edge.sameLevel ? '#43698d' : '#31577d'}
+                  strokeWidth={edge.sameLevel ? 1 : 1.1}
+                  strokeDasharray={edge.sameLevel ? '4 4' : undefined}
+                  opacity={edge.sameLevel ? 0.65 : 0.7}
+                  markerEnd="url(#skill-arrow)"
+                />
+              ))}
             </g>
-          ))}
 
-          <g aria-label="前置依赖连线">
-            {layout.edges.map((edge) => (
-              <path
-                key={edge.id}
-                data-edge-id={edge.id}
-                d={edge.path}
-                fill="none"
-                stroke={edge.sameLevel ? '#43698d' : '#31577d'}
-                strokeWidth={edge.sameLevel ? 1 : 1.1}
-                strokeDasharray={edge.sameLevel ? '4 4' : undefined}
-                opacity={edge.sameLevel ? 0.65 : 0.7}
-                markerEnd="url(#skill-arrow)"
-              />
-            ))}
-          </g>
+            <g aria-label="技能节点">
+              {layout.nodes.map((layoutNode) => (
+                <SkillNodeShape
+                  key={layoutNode.node.id}
+                  layoutNode={layoutNode}
+                  status={progressNodes[layoutNode.node.id]?.status ?? 'locked'}
+                  selected={selectedNodeId === layoutNode.node.id}
+                  onSelect={setSelectedNodeId}
+                  onHover={handleHover}
+                  onLeave={() => setHover(null)}
+                />
+              ))}
+            </g>
+          </svg>
 
-          <g aria-label="技能节点">
-            {layout.nodes.map((layoutNode) => (
-              <SkillNodeShape key={layoutNode.node.id} layoutNode={layoutNode} />
-            ))}
-          </g>
-        </svg>
+          {hoveredNode && hoveredStatus && hover ? (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute z-20 w-64 rounded-xl border border-cyan-300/20 bg-[#071426]/95 p-3 shadow-[0_18px_60px_rgb(0_0_0_/_0.5)] backdrop-blur"
+              style={{ left: hover.x, top: hover.y }}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">
+                    {hoveredNode.id.split('-')[0]} · L{hoveredNode.level}
+                  </p>
+                  <h3 className="mt-1 text-sm font-semibold text-slate-100">
+                    {hoveredNode.title}
+                  </h3>
+                </div>
+                <span
+                  className="shrink-0 rounded-md border px-1.5 py-0.5 text-[10px]"
+                  style={{
+                    color: STATUS_META[hoveredStatus].stroke,
+                    borderColor: `${STATUS_META[hoveredStatus].stroke}66`,
+                  }}
+                >
+                  {STATUS_META[hoveredStatus].label}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-400">{hoveredNode.content.summary}</p>
+              <div className="mt-3 flex items-center justify-between border-t border-white/8 pt-2 text-[10px] text-slate-500">
+                <span>约 {hoveredNode.estimatedMinutes} 分钟</span>
+                <span>+{hoveredNode.xp} XP</span>
+              </div>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <p className="text-xs leading-5 text-slate-500">
-        当前为 T3.1 静态画布：节点按业务层级固定分列，同层依赖以虚线绕行。状态颜色与悬停反馈将在 T3.2 接入。
+        状态图例：锁定为灰暗、可学为霓虹发光、学习中为半亮、已掌握为点亮；点击节点可查看白色选中描边。
       </p>
     </section>
   )
