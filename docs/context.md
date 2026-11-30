@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0、E1、E2 已完成；T3.0 G6 spike 后 D1 已调整为自研 SVG 按层布局。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、E2 已完成；T3.1 自研 SVG 按层画布已完成。下一步任务见 `docs/progress.md`。

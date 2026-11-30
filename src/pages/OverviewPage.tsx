@@ -1,9 +1,9 @@
-import { SkillGraphSpike } from '../components/SkillGraphSpike'
+import { SkillTreeCanvas } from '../components/SkillTreeCanvas'
 
 export function OverviewPage() {
   return (
     <div data-page="overview">
-      <SkillGraphSpike />
+      <SkillTreeCanvas />
     </div>
   )
 }
