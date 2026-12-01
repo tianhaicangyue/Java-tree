@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from 'react'
 import type { NodeStatus, SkillNode } from '../data/types'
 import { NodeExampleTab } from './NodeExampleTab'
 import { NodePracticeTab } from './NodePracticeTab'
+import { NodeResourcesTab } from './NodeResourcesTab'
 
 const STATUS_META: Record<NodeStatus, { label: string; icon: string; className: string }> = {
   locked: {
@@ -33,10 +34,10 @@ const KIND_LABEL = {
 } as const
 
 const TABS = [
-  { id: 'explain', label: '讲解', upcoming: null },
-  { id: 'example', label: '示例', upcoming: null },
-  { id: 'practice', label: '练习', upcoming: null },
-  { id: 'resources', label: '资源', upcoming: '外部学习资源将在 T4.5 接入。' },
+  { id: 'explain', label: '讲解' },
+  { id: 'example', label: '示例' },
+  { id: 'practice', label: '练习' },
+  { id: 'resources', label: '资源' },
 ] as const
 
 type DetailTabId = (typeof TABS)[number]['id']
@@ -60,7 +61,6 @@ export function NodeDetailDrawer({
   onClose,
 }: NodeDetailDrawerProps) {
   const [activeTab, setActiveTab] = useState<DetailTabId>('explain')
-  const activeTabMeta = TABS.find((tab) => tab.id === activeTab) ?? TABS[0]
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -242,9 +242,7 @@ export function NodeDetailDrawer({
           ) : activeTab === 'practice' ? (
             <NodePracticeTab practice={node.content.practice} tasks={node.content.tasks} />
           ) : (
-            <div className="rounded-xl border border-dashed border-cyan-300/20 bg-cyan-400/[0.04] p-4 text-sm leading-6 text-slate-400">
-              {activeTabMeta.upcoming}
-            </div>
+            <NodeResourcesTab resources={node.content.resources} />
           )}
         </div>
       </aside>

@@ -13,10 +13,11 @@ type NodeSeed = Pick<
   exampleCode?: string
   practice?: NonNullable<SkillNode['content']['practice']>
   tasks?: string[]
+  resources?: NonNullable<SkillNode['content']['resources']>
 }
 
 function makeNode(seed: NodeSeed): SkillNode {
-  const { summary, concepts, exampleCode, practice, tasks, ...node } = seed
+  const { summary, concepts, exampleCode, practice, tasks, resources, ...node } = seed
 
   return {
     ...node,
@@ -28,6 +29,7 @@ function makeNode(seed: NodeSeed): SkillNode {
       ...(exampleCode ? { exampleCode } : {}),
       ...(practice ? { practice } : {}),
       ...(tasks ? { tasks } : {}),
+      ...(resources ? { resources } : {}),
     },
   }
 }
@@ -73,6 +75,10 @@ public class HelloJava {
     tasks: [
       '在终端运行 java -version，确认能输出版本号',
       '用自己的话说明 JDK、JRE、JVM 的关系',
+    ],
+    resources: [
+      { title: 'Dev.java · 官方入门', url: 'https://dev.java/learn/' },
+      { title: 'Java SE 官方文档', url: 'https://docs.oracle.com/en/java/javase/' },
     ],
   }),
   makeNode({
@@ -158,6 +164,10 @@ public class VariableDemo {
     tasks: [
       '声明 int、double、boolean 各一个变量并打印',
       '写一段类型转换代码，并说明结果为什么变化',
+    ],
+    resources: [
+      { title: 'Dev.java · Language Basics', url: 'https://dev.java/learn/language-basics/' },
+      { title: 'Java 语言规范', url: 'https://docs.oracle.com/javase/specs/' },
     ],
   }),
   makeNode({
@@ -441,6 +451,16 @@ public class HashMapDemo {
     tasks: [
       '使用 HashMap 保存 3 个学生成绩并遍历输出',
       '比较 HashSet 与 ArrayList 对重复元素的处理',
+    ],
+    resources: [
+      {
+        title: 'Java Collections Framework',
+        url: 'https://dev.java/learn/collections/',
+      },
+      {
+        title: 'HashMap API 文档',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html',
+      },
     ],
   }),
   makeNode({
