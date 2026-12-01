@@ -24,6 +24,7 @@ describe('NodeDetailDrawer', () => {
         node={node}
         status="available"
         prerequisites={prerequisites}
+        onMaster={() => undefined}
         onClose={() => undefined}
       />,
     )
@@ -44,6 +45,7 @@ describe('NodeDetailDrawer', () => {
     expect(html).toContain('HashMap 基于哈希表存储键值对')
     expect(html).toContain('理解哈希冲突与扩容有助于选择集合')
     expect(html).not.toContain('概念要点列表将在 T4.2 接入')
+    expect(html).toContain('我掌握了')
   })
 
   it('shows a content placeholder when concepts are not authored yet', () => {
@@ -51,10 +53,11 @@ describe('NodeDetailDrawer', () => {
     if (!node) throw new Error('Expected core node')
 
     const html = renderToStaticMarkup(
-      <NodeDetailDrawer node={node} status="locked" prerequisites={[]} onClose={() => undefined} />,
+      <NodeDetailDrawer node={node} status="locked" prerequisites={[]} onMaster={() => undefined} onClose={() => undefined} />,
     )
 
     expect(html).toContain('该节点的概念要点正在整理中')
+    expect(html).toContain('前置节点未完成')
   })
 
   it('shows the root-node empty prerequisite state', () => {
@@ -66,6 +69,7 @@ describe('NodeDetailDrawer', () => {
         node={node}
         status="available"
         prerequisites={[]}
+        onMaster={() => undefined}
         onClose={() => undefined}
       />,
     )

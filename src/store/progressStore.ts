@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { coreNodes } from '../data/core'
 import type { ProgressState } from '../data/types'
+import { isUnlocked } from '../logic/unlock'
 import { createInitialProgress } from './progressDefaults'
 import {
   loadPersistedProgress,
@@ -36,6 +37,7 @@ function toProgressState(state: ProgressState): ProgressState {
 }
 
 export interface ProgressStore extends ProgressState {
+  recentlyUnlockedNodeIds: string[]
   startNode: (nodeId: string) => void
   masterNode: (nodeId: string) => void
   importProgress: (progress: ProgressState) => void
@@ -47,6 +49,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
 
   const store = create<ProgressStore>()((set) => ({
     ...initialProgress,
+    recentlyUnlockedNodeIds: [],
 
     startNode: (nodeId) =>
       set((state) => {
@@ -62,6 +65,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
               updatedAt: now(),
             },
           },
+          recentlyUnlockedNodeIds: [],
         }
       }),
 
@@ -71,30 +75,63 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
         const definition = coreNodeById.get(nodeId)
         if (!current || !definition || current.status === 'mastered') return state
 
+        const timestamp = now()
         const earnedBadge = definition.badge
         const badges =
           earnedBadge && !state.badges.includes(earnedBadge)
             ? [...state.badges, earnedBadge]
             : state.badges
+        const nextXp = state.xp + definition.xp
+        const nodes = {
+          ...state.nodes,
+          [nodeId]: {
+            ...current,
+            status: 'mastered' as const,
+            progress: 100,
+            updatedAt: timestamp,
+          },
+        }
+        const nextProgress: ProgressState = {
+          version: state.version,
+          nodes,
+          xp: nextXp,
+          level: state.level,
+          badges,
+          checkin: state.checkin,
+        }
+        const unlockedIds: string[] = []
+
+        for (const candidate of coreNodes) {
+          if (nodes[candidate.id]?.status !== 'locked') continue
+          if (!isUnlocked(candidate, nextProgress)) continue
+
+          nodes[candidate.id] = {
+            ...nodes[candidate.id],
+            status: 'available',
+            updatedAt: timestamp,
+          }
+          unlockedIds.push(candidate.id)
+        }
 
         return {
-          nodes: {
-            ...state.nodes,
-            [nodeId]: {
-              ...current,
-              status: 'mastered',
-              progress: 100,
-              updatedAt: now(),
-            },
-          },
-          xp: state.xp + definition.xp,
+          nodes,
+          xp: nextXp,
           badges,
+          recentlyUnlockedNodeIds: unlockedIds,
         }
       }),
 
-    importProgress: (progress) => set(toProgressState(progress)),
+    importProgress: (progress) =>
+      set({
+        ...toProgressState(progress),
+        recentlyUnlockedNodeIds: [],
+      }),
 
-    reset: () => set(createInitialProgress()),
+    reset: () =>
+      set({
+        ...createInitialProgress(),
+        recentlyUnlockedNodeIds: [],
+      }),
   }))
 
   if (storage) {

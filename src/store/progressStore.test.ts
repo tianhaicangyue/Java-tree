@@ -42,6 +42,14 @@ describe('progressStore', () => {
     expect(useProgressStore.getState().xp).toBe(60)
   })
 
+  it('unlocks successors whose prerequisites are all mastered', () => {
+    useProgressStore.getState().masterNode('0.1-认识Java')
+    const state = useProgressStore.getState()
+
+    expect(state.nodes['0.2-安装JDK与环境配置'].status).toBe('available')
+    expect(state.nodes['0.3-IDE使用'].status).toBe('locked')
+    expect(state.recentlyUnlockedNodeIds).toEqual(['0.2-安装JDK与环境配置'])
+  })
   it('ignores unknown node ids', () => {
     const before = useProgressStore.getState()
     useProgressStore.getState().startNode('missing')

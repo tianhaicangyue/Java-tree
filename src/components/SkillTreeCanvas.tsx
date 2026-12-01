@@ -101,6 +101,7 @@ interface SkillNodeShapeProps {
   status: NodeStatus
   selected: boolean
   dimmed: boolean
+  unlocking: boolean
   onSelect: (nodeId: string) => void
   onActivate: (nodeId: string) => void
   onHover: (event: MouseEvent<SVGGElement>, nodeId: string) => void
@@ -112,6 +113,7 @@ function SkillNodeShape({
   status,
   selected,
   dimmed,
+  unlocking,
   onSelect,
   onActivate,
   onHover,
@@ -137,6 +139,7 @@ function SkillNodeShape({
       data-kind={node.kind}
       data-key={node.key ?? false}
       data-status={status}
+      data-unlocking={unlocking}
       role="button"
       tabIndex={0}
       aria-label={`${node.title}，${statusStyle.label}`}
@@ -152,6 +155,20 @@ function SkillNodeShape({
       onPointerDown={(event) => event.stopPropagation()}
     >
       <title>{`${node.title} · ${statusStyle.label}`}</title>
+
+      {unlocking ? (
+        <rect
+          className="node-unlock-flash pointer-events-none"
+          x={left - 6}
+          y={top - 6}
+          width={width + 12}
+          height={height + 12}
+          rx={14}
+          fill="none"
+          stroke="#67e8f9"
+          strokeWidth={2}
+        />
+      ) : null}
 
       {statusStyle.glow ? (
         <rect
@@ -229,6 +246,7 @@ function SkillNodeShape({
 export function SkillTreeCanvas() {
   const layout = useMemo(() => createSkillTreeLayout(coreNodes), [])
   const progressNodes = useProgressStore((state) => state.nodes)
+  const recentlyUnlockedNodeIds = useProgressStore((state) => state.recentlyUnlockedNodeIds)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [drawerNodeId, setDrawerNodeId] = useState<string | null>(null)
   const [pathTargetNodeId, setPathTargetNodeId] = useState<string | null>(null)
@@ -349,6 +367,10 @@ export function SkillTreeCanvas() {
   )
   const highlightedNodeIds = useMemo(() => new Set(pathHighlight.nodeIds), [pathHighlight])
   const highlightedEdgeIds = useMemo(() => new Set(pathHighlight.edgeIds), [pathHighlight])
+  const recentlyUnlockedIds = useMemo(
+    () => new Set(recentlyUnlockedNodeIds),
+    [recentlyUnlockedNodeIds],
+  )
   const pathTargetNode = pathTargetNodeId
     ? coreNodes.find((node) => node.id === pathTargetNodeId)
     : undefined
@@ -396,7 +418,15 @@ export function SkillTreeCanvas() {
     setHover(null)
   }
 
+  function masterDrawerNode() {
+    if (!drawerNode || drawerStatus === 'locked' || drawerStatus === 'mastered') return
+    useProgressStore.getState().masterNode(drawerNode.id)
+  }
+
   function openNodeDrawer(nodeId: string) {
+
+
+
     setSelectedNodeId(nodeId)
     setDrawerNodeId(nodeId)
     setPathTargetNodeId(null)
@@ -595,6 +625,7 @@ export function SkillTreeCanvas() {
                   status={progressNodes[layoutNode.node.id]?.status ?? 'locked'}
                   selected={selectedNodeId === layoutNode.node.id}
                   dimmed={Boolean(pathTargetNodeId) && !highlightedNodeIds.has(layoutNode.node.id)}
+                  unlocking={recentlyUnlockedIds.has(layoutNode.node.id)}
                   onSelect={setSelectedNodeId}
                   onActivate={openNodeDrawer}
                   onHover={handleHover}
@@ -682,6 +713,7 @@ export function SkillTreeCanvas() {
           node={drawerNode}
           status={drawerStatus}
           prerequisites={drawerPrerequisites}
+          onMaster={masterDrawerNode}
           onClose={closeNodeDrawer}
         />
       ) : null}

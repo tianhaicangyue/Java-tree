@@ -62,3 +62,53 @@ select {
 .java-code-highlight code {
   font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 }
+@keyframes xp-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.92);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -30px) scale(1.05);
+  }
+}
+
+.xp-float {
+  animation: xp-float 1.2s ease-out forwards;
+}
+
+@keyframes node-unlock-flash {
+  0% {
+    opacity: 0.95;
+    stroke-width: 2;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-width: 9;
+  }
+}
+
+.node-unlock-flash {
+  animation: node-unlock-flash 900ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-float,
+  .node-unlock-flash {
+    animation: none;
+  }
+
+  .xp-float {
+    opacity: 1;
+  }
+
+  .node-unlock-flash {
+    opacity: 0;
+  }
+}

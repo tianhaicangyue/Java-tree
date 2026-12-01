@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0、E1、E2、E3 已完成；T4.5 资源 tab 已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、E2、E3、E4 已完成；T4.6「我掌握了」动作已完成。下一步任务见 `docs/progress.md`。

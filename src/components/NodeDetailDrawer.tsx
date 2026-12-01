@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { NodeStatus, SkillNode } from '../data/types'
 import { NodeExampleTab } from './NodeExampleTab'
 import { NodePracticeTab } from './NodePracticeTab'
@@ -51,6 +51,7 @@ interface NodeDetailDrawerProps {
   node: SkillNode
   status: NodeStatus
   prerequisites: PrerequisiteDetail[]
+  onMaster: () => void
   onClose: () => void
 }
 
@@ -58,9 +59,28 @@ export function NodeDetailDrawer({
   node,
   status,
   prerequisites,
+  onMaster,
   onClose,
 }: NodeDetailDrawerProps) {
   const [activeTab, setActiveTab] = useState<DetailTabId>('explain')
+  const [showXpBurst, setShowXpBurst] = useState(false)
+  const xpTimer = useRef<number | null>(null)
+
+  useEffect(
+    () => () => {
+      if (xpTimer.current !== null) window.clearTimeout(xpTimer.current)
+    },
+    [],
+  )
+
+  function handleMaster() {
+    if (status === 'locked' || status === 'mastered') return
+
+    onMaster()
+    setShowXpBurst(true)
+    if (xpTimer.current !== null) window.clearTimeout(xpTimer.current)
+    xpTimer.current = window.setTimeout(() => setShowXpBurst(false), 1200)
+  }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -245,6 +265,39 @@ export function NodeDetailDrawer({
             <NodeResourcesTab resources={node.content.resources} />
           )}
         </div>
+
+        <footer className="border-t border-white/8 bg-[#07101f] px-6 py-4">
+          <div className="relative">
+            {showXpBurst ? (
+              <span
+                aria-live="polite"
+                className="xp-float pointer-events-none absolute bottom-full left-1/2 mb-2 whitespace-nowrap text-sm font-semibold text-cyan-300"
+              >
+                +{node.xp} XP
+              </span>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={handleMaster}
+              disabled={status === 'locked' || status === 'mastered'}
+              className={[
+                'w-full rounded-xl border px-4 py-3 text-sm font-semibold transition-colors',
+                status === 'mastered'
+                  ? 'cursor-default border-teal-300/25 bg-teal-400/8 text-teal-200'
+                  : status === 'locked'
+                    ? 'cursor-not-allowed border-white/8 bg-white/[0.02] text-slate-600'
+                    : 'border-cyan-300/30 bg-cyan-400/12 text-cyan-100 hover:bg-cyan-400/18',
+              ].join(' ')}
+            >
+              {status === 'mastered'
+                ? '✓ 已掌握'
+                : status === 'locked'
+                  ? '前置节点未完成'
+                  : `✓ 我掌握了（+${node.xp} XP）`}
+            </button>
+          </div>
+        </footer>
       </aside>
     </div>
   )
