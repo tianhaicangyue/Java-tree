@@ -31,3 +31,22 @@ textarea,
 select {
   font: inherit;
 }
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.node-detail-drawer {
+  animation: drawer-slide-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-detail-drawer {
+    animation: none;
+  }
+}

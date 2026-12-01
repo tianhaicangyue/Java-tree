@@ -1,22 +1,50 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { coreNodes } from '../data/core'
-import { NodeDetailDrawer } from './NodeDetailDrawer'
+import { NodeDetailDrawer, type PrerequisiteDetail } from './NodeDetailDrawer'
 
 describe('NodeDetailDrawer', () => {
-  it('renders node title, status, summary and metadata', () => {
+  it('renders the drawer framework, four tabs and prerequisite statuses', () => {
+    const node = coreNodes.find((candidate) => candidate.id === '3.5-HashMap与Set')
+    if (!node) throw new Error('Expected core node')
+
+    const prerequisites: PrerequisiteDetail[] = [
+      { node: coreNodes.find((candidate) => candidate.id === '3.3-集合框架概览')!, status: 'mastered' },
+      { node: coreNodes.find((candidate) => candidate.id === '2.6-抽象类vs接口')!, status: 'locked' },
+    ]
+
+    const html = renderToStaticMarkup(
+      <NodeDetailDrawer
+        node={node}
+        status="available"
+        prerequisites={prerequisites}
+        onClose={() => undefined}
+      />,
+    )
+
+    expect(html).toContain('role="dialog"')
+    expect(html).toContain('data-drawer-node-id="3.5-HashMap与Set"')
+    expect(html).toContain('HashMap / HashSet / TreeMap')
+    expect((html.match(/role="tab"/g) ?? []).length).toBe(4)
+    expect(html).toContain('>讲解<')
+    expect(html).toContain('>示例<')
+    expect(html).toContain('>练习<')
+    expect(html).toContain('>资源<')
+    expect(html).toContain('data-prerequisite-id="3.3-集合框架概览"')
+    expect(html).toContain('已掌握')
+    expect(html).toContain('锁定')
+    expect(html).toContain('哈希原理、键值对、去重、排序')
+    expect(html).toContain('T4.2')
+  })
+
+  it('shows the root-node empty prerequisite state', () => {
     const node = coreNodes.find((candidate) => candidate.id === '0.1-认识Java')
     if (!node) throw new Error('Expected core node')
 
     const html = renderToStaticMarkup(
-      <NodeDetailDrawer node={node} status="available" onClose={() => undefined} />,
+      <NodeDetailDrawer node={node} status="available" prerequisites={[]} onClose={() => undefined} />,
     )
 
-    expect(html).toContain('role="dialog"')
-    expect(html).toContain('data-drawer-node-id="0.1-认识Java"')
-    expect(html).toContain('认识 Java（JVM/JRE/JDK）')
-    expect(html).toContain('可学')
-    expect(html).toContain('理解 Java 运行机制与三者关系')
-    expect(html).toContain('T4.1')
+    expect(html).toContain('无前置，可从起点直达。')
   })
 })

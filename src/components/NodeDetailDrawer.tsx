@@ -1,26 +1,74 @@
+import { useState, type KeyboardEvent } from 'react'
 import type { NodeStatus, SkillNode } from '../data/types'
 
-const STATUS_LABEL: Record<NodeStatus, string> = {
-  locked: '锁定',
-  available: '可学',
-  'in-progress': '学习中',
-  mastered: '已掌握',
+const STATUS_META: Record<NodeStatus, { label: string; icon: string; className: string }> = {
+  locked: {
+    label: '锁定',
+    icon: '○',
+    className: 'border-slate-600/50 bg-slate-800/40 text-slate-400',
+  },
+  available: {
+    label: '可学',
+    icon: '✦',
+    className: 'border-cyan-300/35 bg-cyan-400/10 text-cyan-200',
+  },
+  'in-progress': {
+    label: '学习中',
+    icon: '◐',
+    className: 'border-blue-400/35 bg-blue-400/10 text-blue-200',
+  },
+  mastered: {
+    label: '已掌握',
+    icon: '✓',
+    className: 'border-teal-300/35 bg-teal-400/10 text-teal-200',
+  },
 }
 
-const STATUS_CLASS: Record<NodeStatus, string> = {
-  locked: 'border-slate-600/50 bg-slate-800/40 text-slate-400',
-  available: 'border-cyan-300/35 bg-cyan-400/10 text-cyan-200',
-  'in-progress': 'border-blue-400/35 bg-blue-400/10 text-blue-200',
-  mastered: 'border-teal-300/35 bg-teal-400/10 text-teal-200',
+const KIND_LABEL = {
+  core: '主干',
+  side: '可选支线',
+  milestone: '实战里程碑',
+} as const
+
+const TABS = [
+  { id: 'explain', label: '讲解', upcoming: '概念要点列表将在 T4.2 接入。' },
+  { id: 'example', label: '示例', upcoming: '代码高亮与复制功能将在 T4.3 接入。' },
+  { id: 'practice', label: '练习', upcoming: '选择题与文字任务将在 T4.4 接入。' },
+  { id: 'resources', label: '资源', upcoming: '外部学习资源将在 T4.5 接入。' },
+] as const
+
+type DetailTabId = (typeof TABS)[number]['id']
+
+export interface PrerequisiteDetail {
+  node: SkillNode
+  status: NodeStatus
 }
 
 interface NodeDetailDrawerProps {
   node: SkillNode
   status: NodeStatus
+  prerequisites: PrerequisiteDetail[]
   onClose: () => void
 }
 
-export function NodeDetailDrawer({ node, status, onClose }: NodeDetailDrawerProps) {
+export function NodeDetailDrawer({
+  node,
+  status,
+  prerequisites,
+  onClose,
+}: NodeDetailDrawerProps) {
+  const [activeTab, setActiveTab] = useState<DetailTabId>('explain')
+  const activeTabMeta = TABS.find((tab) => tab.id === activeTab) ?? TABS[0]
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+
+    event.preventDefault()
+    const direction = event.key === 'ArrowRight' ? 1 : -1
+    const nextIndex = (index + direction + TABS.length) % TABS.length
+    setActiveTab(TABS[nextIndex].id)
+  }
+
   return (
     <div className="fixed inset-0 z-40">
       <button
@@ -35,16 +83,16 @@ export function NodeDetailDrawer({ node, status, onClose }: NodeDetailDrawerProp
         aria-modal="true"
         aria-labelledby="node-detail-title"
         data-drawer-node-id={node.id}
-        className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-cyan-300/20 bg-[#07101f] shadow-[-24px_0_80px_rgb(0_0_0_/_0.55)]"
+        className="node-detail-drawer absolute inset-y-0 right-0 flex w-full max-w-lg flex-col border-l border-cyan-300/20 bg-[#07101f] shadow-[-24px_0_80px_rgb(0_0_0_/_0.55)]"
       >
-        <header className="border-b border-white/8 px-6 py-5">
+        <header className="border-b border-white/8 px-6 pb-5 pt-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-300/70">
                 Node Detail
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                {node.id.split('-')[0]} · L{node.level} · {node.kind}
+                {node.id.split('-')[0]} · L{node.level} · {KIND_LABEL[node.kind]}
               </p>
             </div>
             <button
@@ -62,8 +110,8 @@ export function NodeDetailDrawer({ node, status, onClose }: NodeDetailDrawerProp
           </h2>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className={`rounded-md border px-2 py-1 ${STATUS_CLASS[status]}`}>
-              {STATUS_LABEL[status]}
+            <span className={`rounded-md border px-2 py-1 ${STATUS_META[status].className}`}>
+              {STATUS_META[status].icon} {STATUS_META[status].label}
             </span>
             <span className="rounded-md border border-white/8 bg-white/[0.03] px-2 py-1 text-slate-400">
               约 {node.estimatedMinutes} 分钟
@@ -74,16 +122,89 @@ export function NodeDetailDrawer({ node, status, onClose }: NodeDetailDrawerProp
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6">
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              概念摘要
+        <section aria-labelledby="prerequisite-title" className="border-b border-white/8 px-6 py-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3
+              id="prerequisite-title"
+              className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500"
+            >
+              前置依赖
             </h3>
-            <p className="mt-3 text-sm leading-7 text-slate-300">{node.content.summary}</p>
-          </section>
+            <span className="text-[10px] text-slate-600">{prerequisites.length} 项</span>
+          </div>
 
-          <div className="mt-8 rounded-xl border border-dashed border-cyan-300/20 bg-cyan-400/[0.04] p-4 text-sm leading-6 text-slate-400">
-            讲解 / 示例 / 练习 / 资源四个 tab 将在 T4.1 接入。
+          {prerequisites.length > 0 ? (
+            <ul className="mt-3 space-y-2">
+              {prerequisites.map(({ node: prerequisite, status: prerequisiteStatus }) => (
+                <li
+                  key={prerequisite.id}
+                  data-prerequisite-id={prerequisite.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-white/6 bg-white/[0.025] px-3 py-2"
+                >
+                  <span className="truncate text-xs text-slate-300">
+                    {prerequisite.id.split('-')[0]} {prerequisite.title}
+                  </span>
+                  <span
+                    className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] ${STATUS_META[prerequisiteStatus].className}`}
+                  >
+                    {STATUS_META[prerequisiteStatus].icon} {STATUS_META[prerequisiteStatus].label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-xs text-slate-500">无前置，可从起点直达。</p>
+          )}
+        </section>
+
+        <div
+          role="tablist"
+          aria-label="节点详情内容"
+          className="flex border-b border-white/8 px-4 pt-3"
+        >
+          {TABS.map((tab, index) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`node-detail-tab-${tab.id}`}
+              aria-selected={activeTab === tab.id}
+              aria-controls={`node-detail-panel-${tab.id}`}
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              className={[
+                'relative flex-1 rounded-t-lg px-3 py-2.5 text-xs font-medium transition-colors',
+                activeTab === tab.id
+                  ? 'bg-cyan-400/8 text-cyan-200'
+                  : 'text-slate-500 hover:bg-white/[0.03] hover:text-slate-300',
+              ].join(' ')}
+            >
+              {tab.label}
+              {activeTab === tab.id ? (
+                <span className="absolute inset-x-3 bottom-0 h-px bg-cyan-300" />
+              ) : null}
+            </button>
+          ))}
+        </div>
+
+        <div
+          role="tabpanel"
+          id={`node-detail-panel-${activeTab}`}
+          aria-labelledby={`node-detail-tab-${activeTab}`}
+          className="flex-1 overflow-y-auto px-6 py-6"
+        >
+          {activeTab === 'explain' ? (
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                概念摘要
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-300">{node.content.summary}</p>
+            </section>
+          ) : null}
+
+          <div className="mt-6 rounded-xl border border-dashed border-cyan-300/20 bg-cyan-400/[0.04] p-4 text-sm leading-6 text-slate-400">
+            {activeTabMeta.upcoming}
           </div>
         </div>
       </aside>

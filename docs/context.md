@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0、E1、E2、E3 已完成；T3.5 搜索定位与路径高亮已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、E2、E3 已完成；T4.1 详情抽屉框架已完成。下一步任务见 `docs/progress.md`。

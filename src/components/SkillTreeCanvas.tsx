@@ -358,6 +358,19 @@ export function SkillTreeCanvas() {
   const drawerStatus = drawerNode
     ? (progressNodes[drawerNode.id]?.status ?? 'locked')
     : undefined
+  const drawerPrerequisites = drawerNode
+    ? drawerNode.prerequisites.flatMap((prerequisiteId) => {
+        const prerequisite = coreNodes.find((candidate) => candidate.id === prerequisiteId)
+        return prerequisite
+          ? [
+              {
+                node: prerequisite,
+                status: progressNodes[prerequisite.id]?.status ?? ('locked' as const),
+              },
+            ]
+          : []
+      })
+    : []
   const hoveredLayoutNode = hover
     ? layout.nodes.find((node) => node.node.id === hover.nodeId)
     : undefined
@@ -668,6 +681,7 @@ export function SkillTreeCanvas() {
         <NodeDetailDrawer
           node={drawerNode}
           status={drawerStatus}
+          prerequisites={drawerPrerequisites}
           onClose={closeNodeDrawer}
         />
       ) : null}
