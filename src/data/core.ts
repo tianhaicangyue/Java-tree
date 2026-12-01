@@ -11,10 +11,12 @@ type NodeSeed = Pick<
   summary: string
   concepts?: string[]
   exampleCode?: string
+  practice?: NonNullable<SkillNode['content']['practice']>
+  tasks?: string[]
 }
 
 function makeNode(seed: NodeSeed): SkillNode {
-  const { summary, concepts, exampleCode, ...node } = seed
+  const { summary, concepts, exampleCode, practice, tasks, ...node } = seed
 
   return {
     ...node,
@@ -24,6 +26,8 @@ function makeNode(seed: NodeSeed): SkillNode {
       summary,
       ...(concepts ? { concepts } : {}),
       ...(exampleCode ? { exampleCode } : {}),
+      ...(practice ? { practice } : {}),
+      ...(tasks ? { tasks } : {}),
     },
   }
 }
@@ -57,6 +61,19 @@ public class HelloJava {
     }
 }
 `.trim(),
+    practice: [
+      {
+        type: 'choice',
+        question: '以下哪一项负责执行 Java 字节码？',
+        options: ['JDK', 'JRE', 'JVM', 'IDE'],
+        answer: 2,
+        explain: 'JVM 负责执行字节码；JRE 包含 JVM，JDK 又包含 JRE。',
+      },
+    ],
+    tasks: [
+      '在终端运行 java -version，确认能输出版本号',
+      '用自己的话说明 JDK、JRE、JVM 的关系',
+    ],
   }),
   makeNode({
     id: '0.2-安装JDK与环境配置',
@@ -129,6 +146,19 @@ public class VariableDemo {
     }
 }
 `.trim(),
+    practice: [
+      {
+        type: 'choice',
+        question: '下列哪一个是 Java 的基本数据类型？',
+        options: ['String', 'int', 'Integer', 'ArrayList'],
+        answer: 1,
+        explain: 'int 是基本类型；String、Integer、ArrayList 都是引用类型。',
+      },
+    ],
+    tasks: [
+      '声明 int、double、boolean 各一个变量并打印',
+      '写一段类型转换代码，并说明结果为什么变化',
+    ],
   }),
   makeNode({
     id: '1.2-类型转换',
@@ -392,6 +422,26 @@ public class HashMapDemo {
     }
 }
 `.trim(),
+    practice: [
+      {
+        type: 'choice',
+        question: 'HashMap 的 key 具有什么特点？',
+        options: ['必须保持插入顺序', '不能重复', '只能是 String', '不能为 null'],
+        answer: 1,
+        explain: 'HashMap 中同一个 key 只能对应一个值，后放入的同名 key 会覆盖旧值。',
+      },
+      {
+        type: 'choice',
+        question: '需要按 key 排序时，更合适的集合是？',
+        options: ['HashMap', 'HashSet', 'TreeMap', 'ArrayList'],
+        answer: 2,
+        explain: 'TreeMap 会按照 key 的自然顺序或指定 Comparator 排序。',
+      },
+    ],
+    tasks: [
+      '使用 HashMap 保存 3 个学生成绩并遍历输出',
+      '比较 HashSet 与 ArrayList 对重复元素的处理',
+    ],
   }),
   makeNode({
     id: '3.6-泛型',
