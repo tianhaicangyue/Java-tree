@@ -50,3 +50,15 @@ select {
     animation: none;
   }
 }
+.java-code-highlight pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  background: transparent !important;
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.java-code-highlight code {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}

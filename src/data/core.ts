@@ -10,16 +10,21 @@ type NodeSeed = Pick<
 > & {
   summary: string
   concepts?: string[]
+  exampleCode?: string
 }
 
 function makeNode(seed: NodeSeed): SkillNode {
-  const { summary, concepts, ...node } = seed
+  const { summary, concepts, exampleCode, ...node } = seed
 
   return {
     ...node,
     branch: 'core',
     xp: 40 + node.estimatedMinutes,
-    content: concepts ? { summary, concepts } : { summary },
+    content: {
+      summary,
+      ...(concepts ? { concepts } : {}),
+      ...(exampleCode ? { exampleCode } : {}),
+    },
   }
 }
 
@@ -45,6 +50,13 @@ export const coreNodes: SkillNode[] = [
       'Java 源码先编译成字节码',
       'JVM 负责执行字节码并屏蔽平台差异',
     ],
+    exampleCode: `
+public class HelloJava {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}
+`.trim(),
   }),
   makeNode({
     id: '0.2-安装JDK与环境配置',
@@ -104,6 +116,19 @@ export const coreNodes: SkillNode[] = [
       '变量声明、初始化与作用域',
       '基本类型与引用类型的差异',
     ],
+    exampleCode: `
+public class VariableDemo {
+    public static void main(String[] args) {
+        int age = 18;
+        double score = 95.5;
+        boolean passed = true;
+
+        System.out.println(age);
+        System.out.println(score);
+        System.out.println(passed);
+    }
+}
+`.trim(),
   }),
   makeNode({
     id: '1.2-类型转换',
@@ -353,6 +378,20 @@ export const coreNodes: SkillNode[] = [
       'TreeMap 会按 key 排序',
       '理解哈希冲突与扩容有助于选择集合',
     ],
+    exampleCode: `
+import java.util.HashMap;
+import java.util.Map;
+
+public class HashMapDemo {
+    public static void main(String[] args) {
+        Map<String, Integer> scores = new HashMap<>();
+        scores.put("Java", 95);
+        scores.put("Spring", 88);
+
+        System.out.println(scores.get("Java"));
+    }
+}
+`.trim(),
   }),
   makeNode({
     id: '3.6-泛型',
