@@ -31,7 +31,7 @@ const KIND_LABEL = {
 } as const
 
 const TABS = [
-  { id: 'explain', label: '讲解', upcoming: '概念要点列表将在 T4.2 接入。' },
+  { id: 'explain', label: '讲解', upcoming: null },
   { id: 'example', label: '示例', upcoming: '代码高亮与复制功能将在 T4.3 接入。' },
   { id: 'practice', label: '练习', upcoming: '选择题与文字任务将在 T4.4 接入。' },
   { id: 'resources', label: '资源', upcoming: '外部学习资源将在 T4.5 接入。' },
@@ -195,17 +195,51 @@ export function NodeDetailDrawer({
           className="flex-1 overflow-y-auto px-6 py-6"
         >
           {activeTab === 'explain' ? (
-            <section>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                概念摘要
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-300">{node.content.summary}</p>
-            </section>
-          ) : null}
+            <>
+              <section>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                  概念摘要
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-slate-300">{node.content.summary}</p>
+              </section>
 
-          <div className="mt-6 rounded-xl border border-dashed border-cyan-300/20 bg-cyan-400/[0.04] p-4 text-sm leading-6 text-slate-400">
-            {activeTabMeta.upcoming}
-          </div>
+              <section className="mt-7">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                    核心要点
+                  </h3>
+                  <span className="text-[10px] text-slate-600">
+                    {node.content.concepts?.length ?? 0} 项
+                  </span>
+                </div>
+
+                {node.content.concepts && node.content.concepts.length > 0 ? (
+                  <ul className="mt-3 space-y-2">
+                    {node.content.concepts.map((concept, index) => (
+                      <li
+                        key={`${index}-${concept}`}
+                        data-concept-index={index}
+                        className="flex gap-3 rounded-lg border border-white/6 bg-white/[0.025] px-3 py-2.5"
+                      >
+                        <span className="grid size-5 shrink-0 place-items-center rounded-full border border-cyan-300/25 bg-cyan-400/8 text-[10px] font-semibold text-cyan-300">
+                          {index + 1}
+                        </span>
+                        <span className="text-sm leading-6 text-slate-300">{concept}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="mt-3 rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-4 text-sm leading-6 text-slate-500">
+                    该节点的概念要点正在整理中，当前可先阅读上方摘要。
+                  </div>
+                )}
+              </section>
+            </>
+          ) : (
+            <div className="rounded-xl border border-dashed border-cyan-300/20 bg-cyan-400/[0.04] p-4 text-sm leading-6 text-slate-400">
+              {activeTabMeta.upcoming}
+            </div>
+          )}
         </div>
       </aside>
     </div>

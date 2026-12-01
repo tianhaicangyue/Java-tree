@@ -9,16 +9,17 @@ type NodeSeed = Pick<
   'id' | 'level' | 'kind' | 'key' | 'title' | 'prerequisites' | 'tags' | 'estimatedMinutes'
 > & {
   summary: string
+  concepts?: string[]
 }
 
 function makeNode(seed: NodeSeed): SkillNode {
-  const { summary, ...node } = seed
+  const { summary, concepts, ...node } = seed
 
   return {
     ...node,
     branch: 'core',
     xp: 40 + node.estimatedMinutes,
-    content: { summary },
+    content: concepts ? { summary, concepts } : { summary },
   }
 }
 
@@ -39,6 +40,11 @@ export const coreNodes: SkillNode[] = [
     tags: ['Java基础', 'JVM'],
     estimatedMinutes: 20,
     summary: '理解 Java 运行机制与三者关系',
+    concepts: [
+      'JDK 包含 JRE，JRE 包含 JVM',
+      'Java 源码先编译成字节码',
+      'JVM 负责执行字节码并屏蔽平台差异',
+    ],
   }),
   makeNode({
     id: '0.2-安装JDK与环境配置',
@@ -93,6 +99,11 @@ export const coreNodes: SkillNode[] = [
     tags: ['语法', '数据类型'],
     estimatedMinutes: 60,
     summary: '8 种基本类型、变量声明、作用域',
+    concepts: [
+      '8 种基本类型及取值范围',
+      '变量声明、初始化与作用域',
+      '基本类型与引用类型的差异',
+    ],
   }),
   makeNode({
     id: '1.2-类型转换',
@@ -336,6 +347,12 @@ export const coreNodes: SkillNode[] = [
     tags: ['集合', 'Map'],
     estimatedMinutes: 90,
     summary: '哈希原理、键值对、去重、排序',
+    concepts: [
+      'HashMap 基于哈希表存储键值对',
+      'HashSet 通过 HashMap 的 key 实现去重',
+      'TreeMap 会按 key 排序',
+      '理解哈希冲突与扩容有助于选择集合',
+    ],
   }),
   makeNode({
     id: '3.6-泛型',

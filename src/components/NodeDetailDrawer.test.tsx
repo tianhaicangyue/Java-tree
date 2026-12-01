@@ -9,8 +9,14 @@ describe('NodeDetailDrawer', () => {
     if (!node) throw new Error('Expected core node')
 
     const prerequisites: PrerequisiteDetail[] = [
-      { node: coreNodes.find((candidate) => candidate.id === '3.3-集合框架概览')!, status: 'mastered' },
-      { node: coreNodes.find((candidate) => candidate.id === '2.6-抽象类vs接口')!, status: 'locked' },
+      {
+        node: coreNodes.find((candidate) => candidate.id === '3.3-集合框架概览')!,
+        status: 'mastered',
+      },
+      {
+        node: coreNodes.find((candidate) => candidate.id === '2.6-抽象类vs接口')!,
+        status: 'locked',
+      },
     ]
 
     const html = renderToStaticMarkup(
@@ -34,7 +40,21 @@ describe('NodeDetailDrawer', () => {
     expect(html).toContain('已掌握')
     expect(html).toContain('锁定')
     expect(html).toContain('哈希原理、键值对、去重、排序')
-    expect(html).toContain('T4.2')
+    expect(html).toContain('data-concept-index="0"')
+    expect(html).toContain('HashMap 基于哈希表存储键值对')
+    expect(html).toContain('理解哈希冲突与扩容有助于选择集合')
+    expect(html).not.toContain('概念要点列表将在 T4.2 接入')
+  })
+
+  it('shows a content placeholder when concepts are not authored yet', () => {
+    const node = coreNodes.find((candidate) => candidate.id === '0.2-安装JDK与环境配置')
+    if (!node) throw new Error('Expected core node')
+
+    const html = renderToStaticMarkup(
+      <NodeDetailDrawer node={node} status="locked" prerequisites={[]} onClose={() => undefined} />,
+    )
+
+    expect(html).toContain('该节点的概念要点正在整理中')
   })
 
   it('shows the root-node empty prerequisite state', () => {
@@ -42,7 +62,12 @@ describe('NodeDetailDrawer', () => {
     if (!node) throw new Error('Expected core node')
 
     const html = renderToStaticMarkup(
-      <NodeDetailDrawer node={node} status="available" prerequisites={[]} onClose={() => undefined} />,
+      <NodeDetailDrawer
+        node={node}
+        status="available"
+        prerequisites={[]}
+        onClose={() => undefined}
+      />,
     )
 
     expect(html).toContain('无前置，可从起点直达。')
