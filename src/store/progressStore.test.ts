@@ -42,6 +42,14 @@ describe('progressStore', () => {
     expect(useProgressStore.getState().xp).toBe(60)
   })
 
+  it('recalculates the level when XP crosses a threshold', () => {
+    useProgressStore.getState().masterNode('0.1-认识Java')
+    useProgressStore.getState().masterNode('6.5-Git版本控制')
+    const state = useProgressStore.getState()
+
+    expect(state.xp).toBe(160)
+    expect(state.level).toBe(2)
+  })
   it('unlocks successors whose prerequisites are all mastered', () => {
     useProgressStore.getState().masterNode('0.1-认识Java')
     const state = useProgressStore.getState()

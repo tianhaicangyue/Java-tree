@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { coreNodes } from '../data/core'
 import type { ProgressState } from '../data/types'
+import { levelFor } from '../logic/level'
 import { isUnlocked } from '../logic/unlock'
 import { createInitialProgress } from './progressDefaults'
 import {
@@ -82,6 +83,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
             ? [...state.badges, earnedBadge]
             : state.badges
         const nextXp = state.xp + definition.xp
+        const nextLevel = levelFor(nextXp)
         const nodes = {
           ...state.nodes,
           [nodeId]: {
@@ -95,7 +97,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
           version: state.version,
           nodes,
           xp: nextXp,
-          level: state.level,
+          level: nextLevel,
           badges,
           checkin: state.checkin,
         }
@@ -116,6 +118,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
         return {
           nodes,
           xp: nextXp,
+          level: nextLevel,
           badges,
           recentlyUnlockedNodeIds: unlockedIds,
         }
