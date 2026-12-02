@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0 ~ E5 已完成；T5.5 新手引导已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0 ~ E5 已完成；T6.1 路径视图页已完成。下一步任务见 `docs/progress.md`。

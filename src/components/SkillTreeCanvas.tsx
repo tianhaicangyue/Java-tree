@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { coreNodes } from '../data/core'
 import type { NodeStatus, SkillNode } from '../data/types'
 import {
@@ -254,6 +255,7 @@ export function SkillTreeCanvas() {
   const [drawerNodeId, setDrawerNodeId] = useState<string | null>(null)
   const [pathTargetNodeId, setPathTargetNodeId] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   const [view, setView] = useState<CanvasViewport>({ ...DEFAULT_CANVAS_VIEWPORT })
   const [isPanning, setIsPanning] = useState(false)
   const canvasRef = useRef<HTMLDivElement>(null)
@@ -335,6 +337,33 @@ export function SkillTreeCanvas() {
       document.body.style.overflow = previousOverflow
     }
   }, [drawerNodeId])
+  useEffect(() => {
+    const focusId = searchParams.get('focus')
+    if (!focusId) return
+
+    const node = coreNodes.find((candidate) => candidate.id === focusId)
+    if (!node) return
+
+    const frame = requestAnimationFrame(() => {
+      const layoutNode = layout.nodes.find((candidate) => candidate.node.id === node.id)
+      if (!layoutNode) return
+
+      const nextView = centerViewportOnPoint(
+        viewRef.current,
+        { x: layoutNode.x, y: layoutNode.y },
+        { x: layout.width, y: layout.height },
+        Math.max(viewRef.current.scale, 1),
+      )
+      viewRef.current = nextView
+      setView(nextView)
+      setSelectedNodeId(node.id)
+      setPathTargetNodeId(node.id)
+      setHover(null)
+      setSearchParams({}, { replace: true })
+    })
+
+    return () => cancelAnimationFrame(frame)
+  }, [layout, searchParams, setSearchParams])
   useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
