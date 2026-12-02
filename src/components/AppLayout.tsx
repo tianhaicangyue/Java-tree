@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { BadgeToast } from './BadgeToast'
+import { OnboardingTour } from './OnboardingTour'
 import { ProgressSummary } from './ProgressSummary'
 import { TopProgressBar } from './TopProgressBar'
 
@@ -65,6 +66,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <BadgeToast />
+      <OnboardingTour />
     </div>
   )
 }

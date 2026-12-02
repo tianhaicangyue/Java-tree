@@ -21,8 +21,9 @@ function progressWithMastered(ids: string[]) {
 }
 
 describe('achievement definitions', () => {
-  it('has unique badge ids', () => {
+  it('has unique badge ids and includes the onboarding starter badge', () => {
     expect(new Set(badgeDefinitions.map((badge) => badge.id)).size).toBe(badgeDefinitions.length)
+    expect(badgeDefinitions.some((badge) => badge.id === 'starter')).toBe(true)
   })
 
   it('awards the first-mastery badge', () => {

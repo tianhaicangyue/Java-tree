@@ -52,6 +52,13 @@ describe('progressStore', () => {
     useProgressStore.getState().clearRecentBadges()
     expect(useProgressStore.getState().recentlyBadgeIds).toEqual([])
   })
+  it('grants badges idempotently and queues a popup', () => {
+    useProgressStore.getState().grantBadges(['starter'])
+    useProgressStore.getState().grantBadges(['starter'])
+
+    expect(useProgressStore.getState().badges).toEqual(['starter'])
+    expect(useProgressStore.getState().recentlyBadgeIds).toEqual(['starter'])
+  })
   it('recalculates the level when XP crosses a threshold', () => {
     useProgressStore.getState().masterNode('0.1-认识Java')
     useProgressStore.getState().masterNode('6.5-Git版本控制')

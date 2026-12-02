@@ -53,6 +53,13 @@ const allNodeIds = coreNodes.map((node) => node.id)
 
 export const badgeDefinitions: AchievementDefinition[] = [
   {
+    id: 'starter',
+    title: '启程者',
+    description: '完成 6 步新手引导。',
+    icon: '🌟',
+    condition: (progress) => progress.badges.includes('starter'),
+  },
+  {
     id: 'first-mastery',
     title: '初出茅庐',
     description: '点亮第一个技能节点。',

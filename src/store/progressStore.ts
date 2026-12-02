@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { evaluateNewAchievements } from '../data/badges'
+import { evaluateNewAchievements, getBadgeDefinition } from '../data/badges'
 import { coreNodes } from '../data/core'
 import type { ProgressState } from '../data/types'
 import { levelFor } from '../logic/level'
@@ -44,6 +44,7 @@ export interface ProgressStore extends ProgressState {
   startNode: (nodeId: string) => void
   masterNode: (nodeId: string) => void
   importProgress: (progress: ProgressState) => void
+  grantBadges: (badgeIds: string[]) => void
   clearRecentBadges: () => void
   reset: () => void
 }
@@ -143,6 +144,19 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
         ...toProgressState(progress),
         recentlyUnlockedNodeIds: [],
         recentlyBadgeIds: [],
+      }),
+
+    grantBadges: (badgeIds) =>
+      set((state) => {
+        const newIds = [...new Set(badgeIds)].filter(
+          (id) => Boolean(getBadgeDefinition(id)) && !state.badges.includes(id),
+        )
+        if (newIds.length === 0) return state
+
+        return {
+          badges: [...state.badges, ...newIds],
+          recentlyBadgeIds: [...new Set([...state.recentlyBadgeIds, ...newIds])],
+        }
       }),
 
     clearRecentBadges: () => set({ recentlyBadgeIds: [] }),

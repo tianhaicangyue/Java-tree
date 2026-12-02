@@ -461,7 +461,7 @@ export function SkillTreeCanvas() {
   }
 
   return (
-    <section className="space-y-5">
+    <section data-tour="skill-canvas" className="space-y-5">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-cyan-300/75">
@@ -492,7 +492,7 @@ export function SkillTreeCanvas() {
       </header>
 
       <div className="overflow-x-auto rounded-2xl border border-cyan-300/20 bg-[#020617] shadow-[0_24px_80px_rgb(2_6_23_/_0.55)]">
-        <div className="flex min-w-[1120px] flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3 text-xs text-slate-500">
+        <div data-tour="status-legend" className="flex min-w-[1120px] flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3 text-xs text-slate-500">
           <div className="flex flex-wrap items-center gap-4">
             {(['locked', 'available', 'in-progress', 'mastered'] as const).map((status) => (
               <span key={status} className="flex items-center gap-1.5">
