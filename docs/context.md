@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0 ~ E6 已完成；T7.1 全局游戏风主题已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0 ~ E6 已完成；T7.2 端到端验收已通过。下一步任务见 `docs/progress.md`。
