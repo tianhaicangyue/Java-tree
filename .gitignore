@@ -25,3 +25,6 @@ dist-ssr
 
 # Temporary browser artifacts
 artifacts/
+
+# Local planning documents
+/策划案/
