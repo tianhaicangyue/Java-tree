@@ -2,6 +2,8 @@
 
 面向零基础新手的游戏风「技能树」式 Java 学习网页应用。节点代表知识点，连线代表前置依赖。
 
+**在线体验：** https://tianhaicangyue.github.io/Java-tree/
+
 ## 技术栈
 
 React + TypeScript + Vite + React Router + Zustand + Tailwind CSS + 自研 SVG 技能树（按业务 level 分层）；代码高亮使用 Shiki，单元测试使用 Vitest。
@@ -18,7 +20,7 @@ pnpm lint
 
 ## 当前进度
 
-Phase 1（MVP）进行中，已完成 T0.1 项目初始化。任务进度见 `docs/progress.md`。
+Phase 1（MVP）已完成并上线（E0 ~ E7，T0.1 ~ T7.3）。详细进度见 `docs/progress.md`，部署说明见 `docs/deployment.md`。
 
 ## 目录
 

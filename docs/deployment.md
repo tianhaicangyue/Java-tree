@@ -30,4 +30,14 @@ pnpm preview
 
 ## 当前状态
 
-项目尚未配置 Git remote，因此只能完成部署配置，无法从本机直接创建公网发布。
+已发布上线：
+
+```text
+https://tianhaicangyue.github.io/Java-tree/
+```
+
+- 仓库：https://github.com/tianhaicangyue/Java-tree
+- Pages Source：GitHub Actions（build_type=workflow）
+- 首次部署：Actions run 46853167892，重跑后全部步骤 success
+- 深链接（/path、/achievements、/settings）由 404.html 回退到 SPA，HTTP 404 属 GitHub Pages 正常行为，页面本身可正常渲染
+- 后续推送 main 即自动重新部署；也可在 Actions 页面手动运行 Deploy GitHub Pages
