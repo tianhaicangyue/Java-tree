@@ -15,9 +15,11 @@ if (import.meta.env.DEV) {
   window.__JAVA_SKILL_TREE_STORE__ = useProgressStore
 }
 
+const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={routerBase || undefined}>
       <App />
     </BrowserRouter>
   </StrictMode>,

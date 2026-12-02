@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0 ~ E6 已完成；T7.2 端到端验收已通过。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0 ~ E6 已完成；T7.2 端到端验收已通过；T7.3 GitHub Pages 部署配置完成，等待远程仓库与托管授权后发布。
