@@ -14,8 +14,11 @@ const navItems = [
 
 export function AppLayout() {
   return (
-    <div className="min-h-screen bg-[#050816] text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-cyan-400/15 bg-[#070b22]/90 backdrop-blur">
+    <div data-theme="game" className="relative min-h-screen overflow-x-clip bg-[#050816] text-slate-100">
+      <div aria-hidden="true" className="app-ambient pointer-events-none fixed inset-0 z-0" />
+      <div aria-hidden="true" className="app-grid pointer-events-none fixed inset-0 z-0" />
+      <header className="sticky top-0 z-20 border-b border-cyan-400/15 bg-[#070b22]/82 shadow-[0_1px_0_rgb(34_211_238_/_0.04)] backdrop-blur-xl">
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-300/35 to-transparent" />
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <NavLink
             to="/overview"
@@ -63,7 +66,7 @@ export function AppLayout() {
         <TopProgressBar />
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-8">
+      <main className="relative z-10 mx-auto w-full max-w-7xl px-4 py-8 lg:px-8">
         <Outlet />
       </main>
       <DailyCheckin />

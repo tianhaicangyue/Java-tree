@@ -597,6 +597,13 @@ export function SkillTreeCanvas() {
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
+              <filter id="edge-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="1.8" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
 
             <rect width={layout.width} height={layout.height} fill="#020617" />
@@ -652,6 +659,10 @@ export function SkillTreeCanvas() {
                     strokeWidth={highlighted ? 2 : edge.sameLevel ? 1 : 1.1}
                     strokeDasharray={edge.sameLevel && !highlighted ? '4 4' : undefined}
                     opacity={hasPath ? (highlighted ? 0.95 : 0.08) : edge.sameLevel ? 0.65 : 0.7}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                    filter={highlighted ? 'url(#edge-glow)' : undefined}
                     markerEnd="url(#skill-arrow)"
                   />
                 )
