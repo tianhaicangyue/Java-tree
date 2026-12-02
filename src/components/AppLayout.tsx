@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { ProgressSummary } from './ProgressSummary'
+import { TopProgressBar } from './TopProgressBar'
 
 const navItems = [
   { to: '/overview', label: '总览', icon: '⚡' },
@@ -56,6 +57,7 @@ export function AppLayout() {
             <ProgressSummary />
           </div>
         </div>
+        <TopProgressBar />
       </header>
 
       <main className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-8">

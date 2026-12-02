@@ -42,6 +42,9 @@ describe('App routes', () => {
 
     expect(html).toContain('data-level="1"')
     expect(html).toContain('data-xp="0"')
+    expect(html).toContain('data-skill-points="0"')
     expect(html).toContain('data-mastered="0"')
+    expect(html).toContain('role="progressbar"')
+    expect(html).toContain('data-progress-percent="0"')
   })
 })
