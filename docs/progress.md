@@ -70,3 +70,4 @@
 | 2026-12-02 | T7.1 游戏风主题 | `a993c46` | 全局星云暗色背景、细网格、霓虹标题、统一玻璃面板与滚动条；节点悬停提亮；高亮依赖边增加光晕和非缩放描边；保留解锁 / XP / 徽章三类游戏动效 |
 | 2026-12-02 | T7.2 端到端验收 | `2ea2af9` | 新增 MVP 验收测试；53 个非支线节点 L0→L6 全部完成，4 个支线保持未完成；Lv.14 / 5385 XP；真实 localStorage 刷新恢复；报告见 docs/T7.2-acceptance.md |
 | 2026-12-02 | T7.3 部署发布 | 本次提交 | 新增 GitHub Pages Actions 工作流；Vite base path 与 BrowserRouter basename 适配；SPA 404 fallback 与 .nojekyll；通过 API 启用 Pages（build_type=workflow）并重跑 Actions 成功（run 46853167892）；公网地址 https://tianhaicangyue.github.io/Java-tree/ |
+| 2026-12-02 | 上线后修复：抽屉遮挡 | 本次提交 | 节点详情抽屉改用 createPortal 渲染到 document.body，脱离 main 的 z-10 层叠上下文，不再被 sticky 顶栏盖住标题与关闭按钮；Playwright 截图验证抽屉顶到视口顶部 |

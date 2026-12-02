@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import type { NodeStatus, SkillNode } from '../data/types'
 import { NodeExampleTab } from './NodeExampleTab'
 import { NodePracticeTab } from './NodePracticeTab'
@@ -91,7 +92,9 @@ export function NodeDetailDrawer({
     setActiveTab(TABS[nextIndex].id)
   }
 
-  return (
+  // Render into document.body so the drawer escapes <main>'s z-10 stacking context
+  // and can paint above the sticky header (z-20).
+  const drawer = (
     <div className="fixed inset-0 z-40">
       <button
         type="button"
@@ -301,4 +304,6 @@ export function NodeDetailDrawer({
       </aside>
     </div>
   )
+
+  return typeof document === 'undefined' ? drawer : createPortal(drawer, document.body)
 }
