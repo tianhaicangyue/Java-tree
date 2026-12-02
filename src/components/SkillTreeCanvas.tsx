@@ -13,8 +13,10 @@ import {
   type CanvasPoint,
   type CanvasViewport,
 } from '../logic/canvasViewport'
+import { nextRecommended } from '../logic/recommend'
 import { collectUpstreamPath } from '../logic/skillPath'
 import { useProgressStore } from '../store/progressStore'
+import { NextStepCard } from './NextStepCard'
 import { NodeDetailDrawer } from './NodeDetailDrawer'
 import { SkillTreeSearch } from './SkillTreeSearch'
 
@@ -245,8 +247,9 @@ function SkillNodeShape({
 
 export function SkillTreeCanvas() {
   const layout = useMemo(() => createSkillTreeLayout(coreNodes), [])
-  const progressNodes = useProgressStore((state) => state.nodes)
-  const recentlyUnlockedNodeIds = useProgressStore((state) => state.recentlyUnlockedNodeIds)
+  const progressState = useProgressStore((state) => state)
+  const progressNodes = progressState.nodes
+  const recentlyUnlockedNodeIds = progressState.recentlyUnlockedNodeIds
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [drawerNodeId, setDrawerNodeId] = useState<string | null>(null)
   const [pathTargetNodeId, setPathTargetNodeId] = useState<string | null>(null)
@@ -371,6 +374,10 @@ export function SkillTreeCanvas() {
     () => new Set(recentlyUnlockedNodeIds),
     [recentlyUnlockedNodeIds],
   )
+  const recommendations = useMemo(
+    () => nextRecommended(coreNodes, progressState),
+    [progressState],
+  )
   const pathTargetNode = pathTargetNodeId
     ? coreNodes.find((node) => node.id === pathTargetNodeId)
     : undefined
@@ -436,6 +443,11 @@ export function SkillTreeCanvas() {
   function closeNodeDrawer() {
     setDrawerNodeId(null)
     setSelectedNodeId(null)
+  }
+
+  function goToRecommended(node: SkillNode) {
+    locateNode(node)
+    openNodeDrawer(node.id)
   }
   function handleHover(event: MouseEvent<SVGGElement>, nodeId: string) {
     const container = canvasRef.current
@@ -707,6 +719,8 @@ export function SkillTreeCanvas() {
       <p className="text-xs leading-5 text-slate-500">
         搜索支持节点名与标签；定位后自动居中并高亮从起点到目标节点的上游路径。点击节点会打开右侧详情抽屉。
       </p>
+
+      <NextStepCard recommendations={recommendations} onSelect={goToRecommended} />
 
       {drawerNode && drawerStatus ? (
         <NodeDetailDrawer
