@@ -44,6 +44,7 @@ export interface ProgressStore extends ProgressState {
   startNode: (nodeId: string) => void
   masterNode: (nodeId: string) => void
   importProgress: (progress: ProgressState) => void
+  recordCheckin: (date: string) => void
   grantBadges: (badgeIds: string[]) => void
   clearRecentBadges: () => void
   reset: () => void
@@ -144,6 +145,39 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
         ...toProgressState(progress),
         recentlyUnlockedNodeIds: [],
         recentlyBadgeIds: [],
+      }),
+
+    recordCheckin: (date) =>
+      set((state) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || state.checkin.includes(date)) return state
+
+        const checkin = [...state.checkin, date].sort()
+        const nextProgress: ProgressState = {
+          version: state.version,
+          nodes: state.nodes,
+          xp: state.xp,
+          level: state.level,
+          badges: state.badges,
+          checkin,
+        }
+        const newAchievements = evaluateNewAchievements(nextProgress)
+        const finalBadges = [
+          ...state.badges,
+          ...newAchievements
+            .map((badge) => badge.id)
+            .filter((badgeId) => !state.badges.includes(badgeId)),
+        ]
+
+        return {
+          checkin,
+          badges: finalBadges,
+          recentlyBadgeIds: [
+            ...new Set([
+              ...state.recentlyBadgeIds,
+              ...newAchievements.map((badge) => badge.id),
+            ]),
+          ],
+        }
       }),
 
     grantBadges: (badgeIds) =>
