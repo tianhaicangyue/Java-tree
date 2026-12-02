@@ -46,6 +46,7 @@ export interface ProgressStore extends ProgressState {
   importProgress: (progress: ProgressState) => void
   recordCheckin: (date: string) => void
   grantBadges: (badgeIds: string[]) => void
+  removeBadge: (badgeId: string) => void
   clearRecentBadges: () => void
   reset: () => void
 }
@@ -192,6 +193,12 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
           recentlyBadgeIds: [...new Set([...state.recentlyBadgeIds, ...newIds])],
         }
       }),
+
+    removeBadge: (badgeId) =>
+      set((state) => ({
+        badges: state.badges.filter((id) => id !== badgeId),
+        recentlyBadgeIds: state.recentlyBadgeIds.filter((id) => id !== badgeId),
+      })),
 
     clearRecentBadges: () => set({ recentlyBadgeIds: [] }),
 

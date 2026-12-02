@@ -52,6 +52,13 @@ describe('progressStore', () => {
     useProgressStore.getState().clearRecentBadges()
     expect(useProgressStore.getState().recentlyBadgeIds).toEqual([])
   })
+  it('removes a badge for onboarding replay', () => {
+    useProgressStore.getState().grantBadges(['starter'])
+    useProgressStore.getState().removeBadge('starter')
+
+    expect(useProgressStore.getState().badges).not.toContain('starter')
+    expect(useProgressStore.getState().recentlyBadgeIds).not.toContain('starter')
+  })
   it('records check-ins once and awards streak achievements', () => {
     useProgressStore.getState().recordCheckin('2026-11-30')
     useProgressStore.getState().recordCheckin('2026-12-01')
