@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { BadgeToast } from './BadgeToast'
 import { ProgressSummary } from './ProgressSummary'
 import { TopProgressBar } from './TopProgressBar'
 
@@ -63,6 +64,7 @@ export function AppLayout() {
       <main className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-8">
         <Outlet />
       </main>
+      <BadgeToast />
     </div>
   )
 }

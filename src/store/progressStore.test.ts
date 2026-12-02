@@ -42,6 +42,16 @@ describe('progressStore', () => {
     expect(useProgressStore.getState().xp).toBe(60)
   })
 
+  it('awards achievements and records recent badges', () => {
+    useProgressStore.getState().masterNode('0.1-认识Java')
+    const state = useProgressStore.getState()
+
+    expect(state.badges).toContain('first-mastery')
+    expect(state.recentlyBadgeIds).toContain('first-mastery')
+
+    useProgressStore.getState().clearRecentBadges()
+    expect(useProgressStore.getState().recentlyBadgeIds).toEqual([])
+  })
   it('recalculates the level when XP crosses a threshold', () => {
     useProgressStore.getState().masterNode('0.1-认识Java')
     useProgressStore.getState().masterNode('6.5-Git版本控制')

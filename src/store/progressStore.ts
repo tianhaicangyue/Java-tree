@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { evaluateNewAchievements } from '../data/badges'
 import { coreNodes } from '../data/core'
 import type { ProgressState } from '../data/types'
 import { levelFor } from '../logic/level'
@@ -39,9 +40,11 @@ function toProgressState(state: ProgressState): ProgressState {
 
 export interface ProgressStore extends ProgressState {
   recentlyUnlockedNodeIds: string[]
+  recentlyBadgeIds: string[]
   startNode: (nodeId: string) => void
   masterNode: (nodeId: string) => void
   importProgress: (progress: ProgressState) => void
+  clearRecentBadges: () => void
   reset: () => void
 }
 
@@ -51,6 +54,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
   const store = create<ProgressStore>()((set) => ({
     ...initialProgress,
     recentlyUnlockedNodeIds: [],
+    recentlyBadgeIds: [],
 
     startNode: (nodeId) =>
       set((state) => {
@@ -67,6 +71,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
             },
           },
           recentlyUnlockedNodeIds: [],
+          recentlyBadgeIds: [],
         }
       }),
 
@@ -77,10 +82,10 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
         if (!current || !definition || current.status === 'mastered') return state
 
         const timestamp = now()
-        const earnedBadge = definition.badge
-        const badges =
-          earnedBadge && !state.badges.includes(earnedBadge)
-            ? [...state.badges, earnedBadge]
+        const directBadge = definition.badge
+        const baseBadges =
+          directBadge && !state.badges.includes(directBadge)
+            ? [...state.badges, directBadge]
             : state.badges
         const nextXp = state.xp + definition.xp
         const nextLevel = levelFor(nextXp)
@@ -98,7 +103,7 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
           nodes,
           xp: nextXp,
           level: nextLevel,
-          badges,
+          badges: baseBadges,
           checkin: state.checkin,
         }
         const unlockedIds: string[] = []
@@ -115,12 +120,21 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
           unlockedIds.push(candidate.id)
         }
 
+        const newAchievements = evaluateNewAchievements(nextProgress)
+        const finalBadges = [
+          ...baseBadges,
+          ...newAchievements
+            .map((badge) => badge.id)
+            .filter((badgeId) => !baseBadges.includes(badgeId)),
+        ]
+
         return {
           nodes,
           xp: nextXp,
           level: nextLevel,
-          badges,
+          badges: finalBadges,
           recentlyUnlockedNodeIds: unlockedIds,
+          recentlyBadgeIds: newAchievements.map((badge) => badge.id),
         }
       }),
 
@@ -128,12 +142,16 @@ export function createProgressStore(storage: ProgressStorage | null = getBrowser
       set({
         ...toProgressState(progress),
         recentlyUnlockedNodeIds: [],
+        recentlyBadgeIds: [],
       }),
+
+    clearRecentBadges: () => set({ recentlyBadgeIds: [] }),
 
     reset: () =>
       set({
         ...createInitialProgress(),
         recentlyUnlockedNodeIds: [],
+        recentlyBadgeIds: [],
       }),
   }))
 

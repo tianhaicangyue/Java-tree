@@ -105,4 +105,4 @@ levelFor(xp): number
 
 ## 当前状态
 
-Phase 1（MVP）进行中，E0、E1、E2、E3、E4 已完成；T5.2 XP / 等级计算已完成。下一步任务见 `docs/progress.md`。
+Phase 1（MVP）进行中，E0、E1、E2、E3、E4 已完成；T5.3 成就系统已完成。下一步任务见 `docs/progress.md`。
