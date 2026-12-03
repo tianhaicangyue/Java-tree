@@ -23,16 +23,29 @@ const TOUR_STEPS = [
     selector: '[data-tour="next-step-card"]',
   },
   {
-    title: '交出第一个技能',
-    description: '从 0.1 开始。点击后会点亮该节点、获得技能点，并解锁下一个节点。',
+    title: '从 0.1 开始',
+    description: '完成引导后，点击 0.1 认识 Java，亲手点亮第一个节点。点亮后会获得技能点并解锁下一个节点。',
     selector: '[data-node-id="0.1-认识Java"]',
   },
   {
     title: '启程奖励',
-    description: '已完成新手引导，获得「🌟 启程者」徽章。现在可以沿着技能树继续修炼了。',
+    description: '已完成新手引导，获得「🌟 启程者」徽章。现在去点击 0.1，开始你的第一课吧。',
     selector: '[data-badge-id="starter"]',
   },
 ] as const
+
+export interface TourStepStore {
+  grantBadges: (badgeIds: string[]) => void
+}
+
+/** 推进引导步骤；第 5 步只发启程徽章，不代用户点亮任何节点。 */
+export function advanceTourStep(stepIndex: number, store: TourStepStore): number {
+  if (stepIndex === 4) {
+    store.grantBadges(['starter'])
+    return 5
+  }
+  return stepIndex + 1
+}
 
 interface TargetRect {
   top: number
@@ -125,22 +138,12 @@ export function OnboardingTour() {
   }
 
   function handleNext() {
-    if (stepIndex === 4) {
-      const store = useProgressStore.getState()
-      if (store.nodes['0.1-认识Java']?.status !== 'mastered') {
-        store.masterNode('0.1-认识Java')
-      }
-      store.grantBadges(['starter'])
-      goToStep(5)
-      return
-    }
-
     if (stepIndex === 5) {
       setEnabled(false)
       return
     }
 
-    goToStep(stepIndex + 1)
+    goToStep(advanceTourStep(stepIndex, useProgressStore.getState()))
   }
 
   return (
@@ -210,7 +213,7 @@ export function OnboardingTour() {
             onClick={handleNext}
             className="rounded-lg border border-cyan-300/30 bg-cyan-400/12 px-4 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/18"
           >
-            {stepIndex === 4 ? '点亮并继续' : stepIndex === 5 ? '完成并领取' : '下一步'}
+            {stepIndex === 5 ? '完成引导' : '下一步'}
           </button>
         </div>
       </div>

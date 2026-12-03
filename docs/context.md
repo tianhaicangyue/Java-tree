@@ -8,7 +8,7 @@
 
 ## 已定死的关键决策（不要擅自改）
 
-1. **技术栈**：React + TypeScript + Vite + Zustand + Tailwind + AntV G6 + localStorage
+1. **技术栈**：React + TypeScript + Vite + Zustand + Tailwind + localStorage（可视化采用自研 SVG，见第 3 条）
 2. **纯前端、无后端、无需登录**，进度存 localStorage，支持导出/导入 JSON
 3. **可视化采用自研 SVG 按层布局，不是 TreeGraph**（T3.0 spike 证实 G6 dagre 在 57 节点多前置 DAG 下连线可读性不足；按业务 level 固定分层）
 4. **解锁逻辑做成纯函数**，放 `src/logic/`，配单测；状态与 UI 分离
@@ -103,6 +103,28 @@ levelFor(xp): number
 **57 节点完整规格**（id/标题/level/kind/前置/时长/难度）在文档
 `策划案/Java学习技能树-策划方案.md` 的 **4.2 节**，做数据录入（T1.2）时以它为准，逐条对齐。（`策划案/` 已在 `.gitignore` 中，仅本地保留，不随仓库提交。）
 
+## 内容生产标准（Phase 2）
+
+为 `src/data/core.ts` 的每个节点补全 `content`，逐条满足：
+
+- `summary`：1~2 句，通俗、可用类比，不堆术语（已有，保留原义即可）
+- `concepts`：3~6 条要点，每条一句话，讲「是什么 / 为什么 / 何时用」，不含大段代码
+- `exampleCode`：**完整可编译的独立 Java 类**（`public class` + `main`，Java 17），15~40 行，关键行中文注释；只使用本节点及前置已学语法，不引入未学 API
+- `practice`：2~3 道单选；`answer` 为 0 起下标且唯一正确；`explain` 一句话；选项有迷惑性
+- `tasks`：1~3 个动手任务，每个写明「做什么 + 怎么算完成」，难度递进
+- `resources`：1~3 条，优先官方（docs.oracle.com / dev.java）+ 著名教程（Baeldung / 廖雪峰 / 菜鸟教程）
+
+**红线**：Java 版本统一 17 LTS；禁用过时/易错写法（Vector、Hashtable、raw type、`==` 比较字符串、空 catch、滥用 StringBuffer）；不得引用前置之外的节点知识。
+
+**最低门槛**（每个待填节点都必须达到）：summary + concepts≥3 + exampleCode + practice≥2 + tasks≥1 + resources≥1。
+
+里程碑节点（🏁）走「项目式」写法：summary=项目目标、concepts=关键步骤/难点、exampleCode=起始骨架、tasks=分步实现。
+
+批次与顺序见 `docs/Phase2内容生产计划.md`。
+
 ## 当前状态
 
-Phase 1（MVP）已完成并上线：E0 ~ E7 全部任务完成，26 个测试文件 / 114 个测试通过；公网地址 https://tianhaicangyue.github.io/Java-tree/ 。下一步进入 Phase 2（内容填充与体验打磨）。
+- Phase 1 已上线：https://tianhaicangyue.github.io/Java-tree/
+- Phase 2（内容填充）已完成：57/57 节点均有完整内容；53 个 Java 示例通过 `javac --release 17` 编译门禁
+- 工具类示例：6.1 为 pom.xml，6.5 为 Git 命令；6.2 / 6.3 需 JUnit / SLF4J 依赖，不纳入纯 javac 门禁
+- 下一步：人工抽检后提交并部署线上

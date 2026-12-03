@@ -49,8 +49,9 @@ describe('NodeDetailDrawer', () => {
   })
 
   it('shows a content placeholder when concepts are not authored yet', () => {
-    const node = coreNodes.find((candidate) => candidate.id === '0.2-安装JDK与环境配置')
-    if (!node) throw new Error('Expected core node')
+    const base = coreNodes.find((candidate) => candidate.id === '0.1-认识Java')
+    if (!base) throw new Error('Expected core node')
+    const node = { ...base, content: { summary: base.content.summary } }
 
     const html = renderToStaticMarkup(
       <NodeDetailDrawer node={node} status="locked" prerequisites={[]} onMaster={() => undefined} onClose={() => undefined} />,

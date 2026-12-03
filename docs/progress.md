@@ -4,22 +4,22 @@
 
 ## 当前状态
 
-- 阶段：Phase 1（MVP）
-- 迭代：Sprint 1
-- 进行中：无（Phase 1 已完成并上线）
-- 已完成：T0.1 初始化项目；T0.2 装依赖与基础配置；T0.3 路由骨架；T1.1 定义 TS 类型；T1.2 录入 57 节点数据；T1.3 数据校验工具；T2.1 Zustand store；T2.2 解锁判定；T2.3 下一步推荐；T2.4 本地持久化；T2.5 导出 / 导入 JSON；T3.0 G6 技术 spike；T3.1 SVG 按层画布；T3.2 节点状态着色；T3.3 画布交互；T3.4 点击节点打开详情抽屉；T3.5 搜索定位与路径高亮；T4.1 抽屉框架；T4.2 讲解 tab；T4.3 示例 tab；T4.4 练习 tab；T4.5 资源 tab；T4.6 我掌握了动作；T5.1 顶部等级与技能点；T5.2 XP / 等级计算；T5.3 成就系统；T5.4 下一步悬浮卡片；T5.5 新手引导；T6.1 路径视图页；T6.2 成就页；T6.3 设置页；T7.1 游戏风主题；T7.2 端到端验收；T7.3 GitHub Pages 部署发布
-- 下一步：Phase 2 规划（内容填充与体验打磨）；公网地址 https://tianhaicangyue.github.io/Java-tree/
+- 阶段：Phase 2（内容填充）
+- 当前迭代：Phase 2 已完成
+- 进行中：无
+- 已完成：Phase 1 全部 33 任务（E0~E7，含上线 https://tianhaicangyue.github.io/Java-tree/ ，及上线后抽屉遮挡修复）；Phase 2 的 2A 黄金模板、2B L0/L1 10 个节点、2C L2 10 个节点、2D L3/L4 14 个节点、2E L5/L6 15 个节点、2F 4 个支线 + 全量校验；新手引导不再自动点亮 0.1
+- 内容进度：57/57 节点全部有完整内容；53 个 Java 示例通过 javac --release 17 编译门禁；6.1 / 6.5 为 pom / Git 工具示例，6.2 / 6.3 需 JUnit / SLF4J 依赖
+- 下一步：用户抽检后提交并部署线上
 
-## 待办（按依赖顺序）
+## 待办（Phase 2，按顺序）
 
-- [x] E0 工程搭建（T0.1 / T0.2 / T0.3 已完成）
-- [x] E1 数据层（T1.1 / T1.2 / T1.3 已完成）
-- [x] E2 状态与进度（T2.1 ~ T2.5 已完成）
-- [x] E3 技能树可视化（T3.0 ~ T3.5 已完成）
-- [x] E4 节点详情（T4.1 ~ T4.6 已完成）
-- [x] E5 激励与引导（T5.1 ~ T5.5 已完成）
-- [x] E6 其他页面（T6.1 ~ T6.3 已完成）
-- [x] E7 视觉打磨与验收（T7.1 / T7.2 / T7.3 已完成，已发布公网）
+- [x] 2A 内容标准 + 黄金模板（1.2 打样，用户审阅冻结）
+- [x] 2B L0 + L1 主干内容（11 个待填）
+- [x] 2C L2 面向对象主干（10 个，2.8 支线后置）
+- [x] 2D L3 + L4 主干（14 个，4.5 支线后置）
+- [x] 2E L5 + L6 主干（15 个，5.7 / 5.8 支线后置）
+- [x] 2F 4 个支线 + 全量内容校验 + 示例编译门禁 + 体验打磨
+- [x] Phase 1 全部完成（E0~E7，已上线）
 
 ## 关键决策记录
 
@@ -30,6 +30,7 @@
 | D3 | 解锁逻辑做纯函数 + 单测，状态与 UI 分离 |
 | D4 | 内容「占位可跑」优先，MVP 允许留空占位 |
 | D5 | 进度结构带 `version` 字段，预留迁移 |
+| D6 | Phase 2 起为 54 节点填 `content`；内容符合 `docs/context.md`「内容生产标准」，示例代码必须完整可编译（Java 17） |
 
 ## 变更日志
 
@@ -71,3 +72,11 @@
 | 2026-12-02 | T7.2 端到端验收 | `2ea2af9` | 新增 MVP 验收测试；53 个非支线节点 L0→L6 全部完成，4 个支线保持未完成；Lv.14 / 5385 XP；真实 localStorage 刷新恢复；报告见 docs/T7.2-acceptance.md |
 | 2026-12-02 | T7.3 部署发布 | 本次提交 | 新增 GitHub Pages Actions 工作流；Vite base path 与 BrowserRouter basename 适配；SPA 404 fallback 与 .nojekyll；通过 API 启用 Pages（build_type=workflow）并重跑 Actions 成功（run 46853167892）；公网地址 https://tianhaicangyue.github.io/Java-tree/ |
 | 2026-12-02 | 上线后修复：抽屉遮挡 | 本次提交 | 节点详情抽屉改用 createPortal 渲染到 document.body，脱离 main 的 z-10 层叠上下文，不再被 sticky 顶栏盖住标题与关闭按钮；Playwright 截图验证抽屉顶到视口顶部 |
+| 2026-12-02 | Phase 2 规划 | 本次提交 | 制定内容生产计划（54 节点，2A~2F 迭代）；新增内容生产标准与黄金模板策略；详见 docs/Phase2内容生产计划.md |
+| 2026-12-03 | 2A 黄金模板 1.2 | 本次提交 | 按 docs/Phase2-黄金模板-1.2类型转换.md 写入 1.2 类型转换内容，保持元数据不变；pnpm build / pnpm test 通过 |
+| 2026-12-03 | 2B L0+L1 内容 | 本次提交 | 为 0.2 / 0.3 / 0.4 / 0.5 / 1.3 / 1.4 / 1.5 / 1.6 / 1.7 / 1.8 补全 concepts / exampleCode / practice / tasks / resources；11 个示例 javac --release 17 编译通过；因 0.2 已有内容，占位测试改为构造仅含 summary 的节点，避免后续批次再次失效；pnpm build / pnpm test 通过 |
+| 2026-12-03 | 2C L2 内容 | 本次提交 | 为 2.1 / 2.2 / 2.3 / 2.4 / 2.5 / 2.6 / 2.7 / 2.9 / 2.10 / 2.11 补全 concepts / exampleCode / practice / tasks / resources；10 个示例逐个独立 javac --release 17 编译通过；2.8 支线按计划后置；pnpm build / pnpm test 通过 |
+| 2026-12-03 | 2D L3+L4 内容 | 本次提交 | 为 3.1 / 3.2 / 3.3 / 3.4 / 3.6 / 3.7 / 3.8 / 3.9 / 3.10 / 4.1 / 4.2 / 4.3 / 4.4 / 4.6 补全 concepts / exampleCode / practice / tasks / resources；14 个示例逐个独立 javac --release 17 编译通过；4.5 NIO 支线按计划后置；pnpm build / pnpm test 通过 |
+| 2026-12-03 | 2E L5+L6 内容 | 本次提交 | 为 5.1 / 5.2 / 5.3 / 5.4 / 5.5 / 5.6 / 5.9 / 5.10 / 6.1 / 6.2 / 6.3 / 6.4 / 6.5 / 6.6 / 6.7 补全 concepts / exampleCode / practice / tasks / resources；11 个可独立编译示例 javac --release 17 通过；6.1 / 6.2 / 6.3 / 6.5 为 pom / JUnit / SLF4J / Git 工具示例，按类型校验；5.7 / 5.8 支线后置；pnpm build / pnpm test 通过 |
+| 2026-12-03 | 2F 支线 + 全量校验 | 本次提交 | 为 2.8 / 4.5 / 5.7 / 5.8 补全内容；补齐 0.1 / 1.1 的第二道练习与示例长度；57/57 节点结构校验全部达标；53 个 Java 示例通过 javac --release 17 全量编译门禁；6.1 / 6.5 为 pom / Git 工具示例，6.2 / 6.3 需 JUnit / SLF4J 依赖；pnpm build / pnpm test 通过 |
+| 2026-12-03 | 修复新手引导自动点亮节点 | 本次提交 | 第 5 步不再调用 masterNode('0.1-认识Java')，只发放 starter 徽章；引导文案改为“完成引导后亲手点亮 0.1”；新增回归测试，pnpm build / pnpm test（116 tests）通过 |
